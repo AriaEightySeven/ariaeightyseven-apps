@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BijakRM — Smart Personal Finance</title>
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --soft: #EFF6FF;
+      --accent: #2563EB;
+      --accent-dark: #1E40AF;
+      --sky: #0EA5E9;
+      --yellow: #FACC15;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --rose: #E11D48;
+      --amber: #D97706;
+      --radius: 16px;
+      --nav-h: 64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #FFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 300;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.24);
+      pointer-events: none;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      background: #F8FAFC;
+      color: var(--ink);
+      font-size: 0.92rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      background: #FFF;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      font-weight: 700;
+      padding: 10px 14px;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active { opacity: 0.85; transform: scale(0.98); }
+
+    .btn-primary { background: var(--accent); color: #FFF; }
+    .btn-dark { background: var(--accent-dark); color: #FFF; }
+    .btn-yellow { background: var(--yellow); color: #0F172A; }
+    .btn-soft { background: var(--soft); color: var(--accent-dark); border: 1px solid #BFDBFE; }
+    .btn-ghost { background: #F1F5F9; color: var(--ink); border: 1px solid var(--line); }
+    .btn-danger { background: #FFE4E6; color: #BE123C; }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 10px; }
+
+    .gate {
+      min-height: 100vh;
+      width: 100%;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: linear-gradient(155deg, #EFF6FF 0%, #F1F5F9 55%, #E0F2FE 100%);
+      overflow-x: hidden;
+    }
+
+    .gate-box {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .gate-box .stack button {
+      width: 100%;
+      white-space: normal;
+      line-height: 1.3;
+      text-align: center;
+      padding: 11px 12px;
+    }
+
+    .dev-pill {
+      display: inline-block;
+      background: #F8FAFC;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .shell { display: flex; min-height: 100vh; width: 100%; }
+    .sidebar { display: none; }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 10px 10px calc(var(--nav-h) + 132px);
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 12px;
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .logo { font-size: 1.24rem; font-weight: 900; white-space: nowrap; letter-spacing: -0.3px; user-select: none; cursor: pointer; }
+    .logo span { color: var(--accent); }
+
+    .hdr-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .hdr-right select { width: auto; max-width: 106px; padding: 5px 4px; font-size: 0.72rem; font-weight: 700; }
+    .hdr-right button { padding: 5px 8px; font-size: 0.95rem; line-height: 1; flex-shrink: 0; }
+
+    .mode-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid var(--line);
+      background: #F8FAFC;
+      color: var(--muted);
+    }
+
+    .mode-badge.cloud {
+      background: var(--soft);
+      color: var(--accent-dark);
+      border-color: #BFDBFE;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 55%, var(--sky) 100%);
+      color: #FFF;
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.24);
+    }
+
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.84rem; opacity: 0.95; }
+    .score-pill { background: rgba(255, 255, 255, 0.22); padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.76rem; white-space: nowrap; }
+    .hero-bal { font-size: 2rem; font-weight: 900; margin: 6px 0 2px; letter-spacing: -0.6px; overflow-wrap: anywhere; }
+    .hero-sub { font-size: 0.76rem; opacity: 0.9; margin-bottom: 10px; }
+    .hero-bar { height: 6px; background: rgba(255, 255, 255, 0.25); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .hero-bar-fill { height: 100%; background: var(--yellow); border-radius: 999px; transition: width 0.3s ease; }
+    .hero-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 0.8rem; }
+    .hero-stats small { display: block; opacity: 0.88; font-size: 0.72rem; }
+    .hero-stats strong { font-size: 0.95rem; overflow-wrap: anywhere; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 11px 9px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .kpi-card.k-inc { border-top-color: var(--accent-dark); }
+    .kpi-card.k-exp { border-top-color: var(--rose); }
+    .kpi-card.k-sav { border-top-color: var(--sky); }
+    .kpi-card.k-bal { border-top-color: var(--accent); }
+    .kpi-card.k-cnt { border-top-color: var(--amber); }
+    .kpi-card.k-rate { border-top-color: #6366F1; }
+
+    .kpi-lbl { color: var(--muted); font-size: 0.69rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-val { font-size: 1.02rem; font-weight: 900; margin: 4px 0 2px; overflow-wrap: anywhere; }
+    .kpi-sub { font-size: 0.71rem; color: var(--muted); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .stack { display: flex; flex-direction: column; gap: 9px; }
+    .field label { display: block; font-size: 0.76rem; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; color: #334155; }
+    .check-row input[type="checkbox"] { width: auto; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .desk-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+    .kpi-box {
+      background: #F8FAFC;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 8px;
+      min-width: 0;
+    }
+
+    .kpi-box small { display: block; color: var(--muted); font-size: 0.7rem; font-weight: 700; }
+    .kpi-box strong { font-size: 0.9rem; overflow-wrap: anywhere; }
+
+    .item-card {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 11px;
+      margin-bottom: 8px;
+      background: #FFF;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .item-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.77rem; color: var(--muted); }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tag { padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; display: inline-block; }
+    .t-inc { background: #DBEAFE; color: #1E40AF; }
+    .t-need { background: #E0F2FE; color: #0369A1; }
+    .t-want { background: #FFE4E6; color: #9F1239; }
+    .t-save { background: #FEF3C7; color: #92400E; }
+    .t-acc { background: #F1F5F9; color: #334155; }
+
+    .track { height: 9px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; }
+
+    svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .chart-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.78rem; }
+    .chart-table th, .chart-table td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+    .chart-table th:last-child, .chart-table td:last-child, .chart-table th:nth-child(2), .chart-table td:nth-child(2) { text-align: right; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 16px;
+      left: 10px;
+      right: 10px;
+      height: var(--nav-h);
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      overflow: hidden;
+      z-index: 50;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+    }
+
+    .bnav-btn {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      font-size: 0.7rem;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .bnav-btn.active { color: var(--accent); background: var(--soft); }
+    .bnav-btn svg { width: 19px; height: 19px; }
+
+    .fab {
+      position: fixed;
+      right: 14px;
+      bottom: calc(var(--nav-h) + 28px);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFF;
+      font-size: 1.8rem;
+      line-height: 1;
+      padding: 0;
+      z-index: 60;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.38);
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #FFF;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
+
+    .tab-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .tab-pill { padding: 8px 6px; font-size: 0.76rem; background: #F1F5F9; color: var(--ink); border-radius: 10px; }
+    .tab-pill.active { background: var(--accent); color: #FFF; }
+    .note-box { background: #F8FAFC; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 0.83rem; white-space: pre-line; }
+    .link-btn { display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: var(--ink); background: #F8FAFC; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 0.83rem; font-weight: 700; }
+    .adm-box { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 12px; padding: 10px 12px; font-size: 0.84rem; }
+
+    @media (min-width: 900px) {
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        width: 236px;
+        flex-shrink: 0;
+        background: #FFF;
+        border-right: 1px solid var(--line);
+        padding: 18px 14px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        justify-content: space-between;
+      }
+
+      .side-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+
+      .snav-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        color: var(--muted);
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-size: 0.88rem;
+      }
+
+      .snav-btn.active { background: var(--soft); color: var(--accent-dark); }
+      .main { max-width: 1120px; padding: 18px 26px 60px; }
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .desk-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bottom-nav { display: none; }
+      .fab { bottom: 26px; right: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Gate / Login Screen -->
+  <div id="gate" class="gate">
+    <div class="gate-box">
+      <div class="title" style="flex-wrap:nowrap;">
+        <span class="logo" onclick="tapLogoAdmin()">Bijak<span>RM</span></span>
+        <select id="gate-lang-sel" onchange="setLang(this.value)" style="width:auto;padding:5px 8px;font-size:0.75rem;font-weight:700;">
+          <option value="ms">BM</option>
+          <option value="en">BI</option>
+          <option value="mix">MIX</option>
+        </select>
+      </div>
+      <p class="muted" id="gate-sub" style="margin-bottom:10px;"></p>
+
+      <div id="gate-welcome" class="hidden" style="background:var(--soft);border:1px solid #BFDBFE;border-radius:12px;padding:9px 11px;margin-bottom:10px;font-size:0.82rem;color:var(--accent-dark);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span id="gate-welcome-txt" style="font-weight:700;overflow-wrap:anywhere;"></span>
+        <button type="button" class="btn-ghost btn-sm" style="width:auto;padding:4px 8px;" onclick="switchAccount()" id="gate-switch-btn"></button>
+      </div>
+
+      <div class="stack">
+        <div class="field" id="gate-email-wrap">
+          <label id="gate-email-lbl"></label>
+          <input id="g-email" type="email" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label id="gate-lic-lbl"></label>
+          <input id="g-lic" type="text" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label id="gate-pass-lbl"></label>
+          <input id="g-pass" type="password" autocomplete="current-password" />
+        </div>
+        <button type="button" class="btn-primary" onclick="loginGate()" id="g-btn"></button>
+        <button type="button" class="btn-soft" onclick="unlockBiometric()" id="g-bio"></button>
+        <button type="button" class="btn-ghost" onclick="demoGate()" id="g-demo"></button>
+      </div>
+
+      <div id="g-err" class="muted" style="color:var(--rose);margin-top:8px;"></div>
+      <div style="margin-top:10px;text-align:center;">
+        <span class="dev-pill" id="gate-dev-pill">Device: -</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="app" class="shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="logo" style="font-size:1.45rem;" onclick="tapLogoAdmin()">Bijak<span>RM</span></div>
+        <div class="side-nav" id="side-nav"></div>
+      </div>
+      <div class="stack">
+        <button type="button" class="btn-soft" style="width:100%;font-size:0.82rem;" onclick="openCalcHub('normal')" id="side-calc-btn"></button>
+        <button type="button" class="btn-ghost" style="width:100%;font-size:0.82rem;" onclick="openMenu()" id="side-menu-btn"></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header>
+        <div class="logo" style="font-size:1.15rem;" onclick="tapLogoAdmin()">Bijak<span>RM</span></div>
+        <div class="hdr-right">
+          <select id="month-sel" onchange="render()"></select>
+          <select id="lang-sel" onchange="setLang(this.value)" style="max-width:58px;padding:5px 3px;font-size:0.72rem;font-weight:700;">
+            <option value="ms">BM</option>
+            <option value="en">BI</option>
+            <option value="mix">MIX</option>
+          </select>
+          <button type="button" class="btn-ghost" onclick="openMenu()" aria-label="Menu">⋮</button>
+        </div>
+      </header>
+
+      <!-- Home / Dashboard Pane -->
+      <section id="pane-home">
+        <div class="hero">
+          <div class="hero-top">
+            <span id="lbl-hero-net"></span>
+            <span class="score-pill" id="hero-score">0/100</span>
+          </div>
+          <div class="hero-bal" id="val-net">RM 0.00</div>
+          <div class="hero-sub hidden" id="hero-net-sub"></div>
+          <div class="hero-bar"><div class="hero-bar-fill" id="hero-bar-fill" style="width:0%;"></div></div>
+          <div class="hero-stats">
+            <div><small id="lbl-hero-assets"></small><strong id="hero-assets">RM 0.00</strong></div>
+            <div><small id="lbl-hero-debt"></small><strong id="hero-debt">RM 0.00</strong></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card k-inc"><div class="kpi-lbl" id="kpi-inc-lbl"></div><div class="kpi-val" id="kpi-inc-val">RM 0.00</div><div class="kpi-sub" id="kpi-inc-cmp"></div></div>
+          <div class="kpi-card k-exp"><div class="kpi-lbl" id="kpi-exp-lbl"></div><div class="kpi-val" id="kpi-exp-val">RM 0.00</div><div class="kpi-sub" id="kpi-exp-cmp"></div></div>
+          <div class="kpi-card k-sav"><div class="kpi-lbl" id="kpi-sav-lbl"></div><div class="kpi-val" id="kpi-sav-val">RM 0.00</div><div class="kpi-sub" id="kpi-sav-cmp"></div></div>
+          <div class="kpi-card k-bal"><div class="kpi-lbl" id="kpi-bal-lbl"></div><div class="kpi-val" id="kpi-bal-val">RM 0.00</div><div class="kpi-sub" id="kpi-bal-cmp"></div></div>
+          <div class="kpi-card k-cnt"><div class="kpi-lbl" id="kpi-cnt-lbl"></div><div class="kpi-val" id="kpi-cnt-val">0</div><div class="kpi-sub" id="kpi-cnt-cmp"></div></div>
+          <div class="kpi-card k-rate"><div class="kpi-lbl" id="kpi-rate-lbl"></div><div class="kpi-val" id="kpi-rate-val">0%</div><div class="kpi-sub" id="kpi-rate-cmp"></div></div>
+        </div>
+
+        <div class="desk-2">
+          <div class="card">
+            <div class="title"><span id="lbl-alloc-title"></span></div>
+            <div id="chart-alloc"></div>
+          </div>
+          <div class="card">
+            <div class="title"><span id="lbl-cat-chart"></span></div>
+            <div id="chart-cat"></div>
+          </div>
+        </div>
+
+        <div class="desk-2">
+          <div class="card">
+            <div class="title"><span id="lbl-daily-chart"></span></div>
+            <div id="chart-daily"></div>
+            <div id="daily-tip" class="muted" style="margin-top:6px;text-align:center;"></div>
+          </div>
+          <div class="card">
+            <div class="title"><span id="lbl-trend-chart"></span></div>
+            <div id="chart-trend"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="title">
+            <span id="lbl-recent"></span>
+            <button type="button" class="btn-soft btn-sm" onclick="setTab('records')" id="lbl-seeall"></button>
+          </div>
+          <div id="recent-list"></div>
+        </div>
+      </section>
+
+      <!-- Accounts Pane -->
+      <section id="pane-accounts" class="hidden">
+        <div class="card">
+          <div class="title">
+            <span id="lbl-acc-title"></span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-yellow btn-sm" onclick="openTransferModal()" id="btn-transfer"></button>
+              <button type="button" class="btn-primary btn-sm" onclick="openAccModal(null)" id="btn-add-acc"></button>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="kpi-box"><small id="lbl-sum-assets"></small><strong id="sum-assets" style="color:var(--accent-dark);">RM 0.00</strong></div>
+            <div class="kpi-box"><small id="lbl-sum-phys"></small><strong id="sum-phys" style="color:var(--sky);">RM 0.00</strong></div>
+            <div class="kpi-box"><small id="lbl-sum-debt"></small><strong id="sum-debt" style="color:var(--rose);">RM 0.00</strong></div>
+            <div class="kpi-box"><small id="lbl-sum-cc"></small><strong id="sum-cc" style="color:var(--amber);">RM 0.00</strong></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="kpi-box"><small id="lbl-m-inflow"></small><strong id="sum-m-inflow" style="color:var(--accent-dark);">RM 0.00</strong></div>
+            <div class="kpi-box"><small id="lbl-m-outflow"></small><strong id="sum-m-outflow" style="color:var(--rose);">RM 0.00</strong></div>
+          </div>
+          <div id="acc-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="title">
+            <span id="lbl-acc-tx-title"></span>
+            <select id="acc-tx-filter" style="width:auto;padding:5px 8px;font-size:0.78rem;" onchange="render()"></select>
+          </div>
+          <div id="acc-tx-list"></div>
+        </div>
+      </section>
+
+      <!-- Savings Goals Pane -->
+      <section id="pane-savings" class="hidden">
+        <div class="card">
+          <div class="title">
+            <span id="lbl-goals-title"></span>
+            <button type="button" class="btn-primary btn-sm" onclick="openGoalModal(null)" id="btn-add-goal"></button>
+          </div>
+          <div id="goals-list"></div>
+        </div>
+      </section>
+
+      <!-- Debts Pane -->
+      <section id="pane-debts" class="hidden">
+        <div class="card">
+          <div class="title">
+            <span id="lbl-debts-title"></span>
+            <button type="button" class="btn-yellow btn-sm" onclick="openDebtModal(null)" id="btn-add-debt"></button>
+          </div>
+          <div id="debts-list"></div>
+        </div>
+      </section>
+
+      <!-- All Records Pane -->
+      <section id="pane-records" class="hidden">
+        <div class="card">
+          <div class="title">
+            <span id="lbl-rec-title"></span>
+            <select id="cat-filter" style="width:auto;padding:5px 8px;font-size:0.78rem;" onchange="render()"></select>
+          </div>
+          <input id="rec-search" style="margin-bottom:10px;" oninput="render()" />
+          <div id="all-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button type="button" class="fab hidden" id="fab-btn" onclick="openQuickAddModal('manual')" aria-label="Add">+</button>
+  <nav class="bottom-nav hidden" id="bottom-nav"></nav>
+
+  <div id="modal-bg" class="modal-bg hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modal-content"></div>
+  </div>
+
+  <script>
+    const STORE_KEY = "bijakrm_v4_data";
+    const AUTH_KEY = "bijakrm_v4_auth";
+    const LANG_KEY = "bijakrm_v4_lang";
+    const SYNC_MODE_KEY = "bijakrm_v4_sync_mode";
+    const SYNC_URL_KEY = "bijakrm_v4_sync_url";
+    const DEVICE_ID_KEY = "bijakrm_device_id";
+    const LICENSE_KEY = "bijakrm_license_key";
+    const ADM_SECRET_KEY = "bijakrm_adm_secret";
+    const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbzGv9liFYTH1QzXAWP-x1WtbTC6Sq2x_PlJkUDBVOAHtg2R2NnS-7KzFiCrQNB0zcUjuQ/exec";
+
+    const ZAKAT_AGENCIES = [
+      { code: "WP", name: "PPZ-MAIWP (Wilayah Persekutuan)", url: "https://www.zakat.com.my/info-zakat/kalkulator-zakat/" },
+      { code: "SGR", name: "Lembaga Zakat Selangor (LZS)", url: "https://www.zakatselangor.com.my/kalkulator-zakat/" },
+      { code: "JHR", name: "Majlis Agama Islam Negeri Johor (MAINJ)", url: "https://www.maij.gov.my/" },
+      { code: "KDH", name: "Lembaga Zakat Negeri Kedah (LZNK)", url: "https://www.zakatkedah.com.my/" },
+      { code: "PNG", name: "Zakat Pulau Pinang (ZPP)", url: "https://www.zakatpenang.com/" },
+      { code: "PRK", name: "Majlis Agama Islam Perak (MAIPk)", url: "https://www.maiamp.gov.my/" },
+      { code: "PHG", name: "Pusat Kutipan Zakat Pahang (PKZ)", url: "https://www.zakatpahang.my/" },
+      { code: "NSN", name: "Perbadanan Baitulmal Negeri Sembilan", url: "https://www.mains.gov.my/" },
+      { code: "MLK", name: "Zakat Melaka", url: "https://www.izakat.com/" },
+      { code: "KTN", name: "MAIK (Kelantan)", url: "https://www.e-maik.my/" },
+      { code: "TRG", name: "MAIDAM (Terengganu)", url: "https://www.maidam.gov.my/" },
+      { code: "PLS", name: "MAIPs (Perlis)", url: "https://www.maips.gov.my/" },
+      { code: "SBH", name: "Pusat Zakat Sabah (MUIS)", url: "https://appszakat.sabah.gov.my/" },
+      { code: "SWK", name: "Tabung Baitulmal Sarawak (TBS)", url: "https://www.tbs.org.my/" }
+    ];
+
+    const T = {
+      ms: {
+        htmlLang: "ms", allMonths: "Semua Bulan", allAccs: "Semua Akaun",
+        gateSub: "Masukkan emel, lesen 1-peranti & PIN untuk masuk.",
+        gateWelcome: e => `Selamat kembali, ${e}`, gateSwitch: "Tukar akaun",
+        gateEmailLbl: "Emel", gateEmailPh: "Contoh: nama@gmail.com",
+        gateLicLbl: "Kunci Lesen (1 Peranti)", gateLicPh: "Contoh: BRM-2026-XXXX",
+        gatePassLbl: "PIN / Kata Laluan", gatePassPh: "Minimum 4 aksara",
+        gateBtn: "Masuk", gateBio: "Buka dengan Cap Jari / Biometrik", gateDemo: "Masuk Terus (Mod Ujian)",
+        gateErr: "Sila masukkan emel sah & PIN/kata laluan minimum 4 aksara.", gateWrongPass: "PIN / kata laluan salah.",
+        bioNoCred: "Sila log masuk dengan PIN dahulu & aktifkan Cap Jari dalam Keselamatan.",
+        bioFail: "Pengesahan biometrik dibatalkan/gagal (memerlukan HTTPS).",
+        heroNetMonth: m => `Aliran Bersih • ${m}`, heroAvailAll: "Jumlah Duit Tersedia", heroAvailSub: v => `Jumlah Duit Tersedia: ${v}`,
+        heroAssets: "Jumlah Aset", heroDebt: "Hutang & Kad Diguna", score: s => `Skor ${s}/100`,
+        kpiInc: "PENDAPATAN", kpiExp: "PERBELANJAAN", kpiSav: "SIMPANAN", kpiBal: "ALIRAN BERSIH", kpiCnt: "TRANSAKSI", kpiRate: "KADAR SIMPAN",
+        vsLast: "VS Bulan Lepas", rateSub: "Sasaran ≥ 20%", catChart: "Agihan Kategori", dailyChart: "Perbelanjaan Harian", trendChart: "Tren Bulanan",
+        allocTitle: "Bajet 50 / 30 / 20", colCat: "Kategori", colAmt: "RM", colPct: "%", targetLbl: "Sasaran",
+        tapPoint: "Ketik titik graf untuk perincian.", recent: "Transaksi Terbaru", seeAll: "Lihat Semua →",
+        emptyTx: "Belum ada rekod. Ketik (+) untuk mula.", noExp: "Tiada perbelanjaan direkod.", noTrend: "Tambah transaksi untuk lihat tren.",
+        nav: { home: "Utama", accounts: "Akaun", savings: "Tabung", debts: "Hutang", records: "Rekod" },
+        sideCalc: "Kalkulator (6 Tab)", sideMenu: "Menu & Tetapan",
+        accTitle: "Akaun & Kad", accTxTitle: "Sejarah Transaksi Akaun", transfer: "⇄ Pindah", add: "+ Tambah", save: "Simpan", edit: "Edit", del: "Padam",
+        sumAssets: "Jumlah Aset", sumPhys: "Tunai Fizikal", sumDebt: "Hutang", sumCc: "Baki Had Kad",
+        mInflow: "Masuk (Bulan Dipilih)", mOutflow: "Keluar (Bulan Dipilih)",
+        accNameLbl: "Nama Akaun", accNamePh: "Cth: Maybank, TnG, Visa", accTypeLbl: "Jenis Akaun",
+        accBalLbl: "Baki (RM)", accBalPh: "Masukkan baki semasa", accLimLbl: "Had Kad Kredit (RM)", accLimPh: "Cth: 5000", accUsedLbl: "Jumlah Diguna (RM)", accUsedPh: "Cth: 450",
+        accTypes: { Bank: "Bank", eWallet: "eWallet", Tunai: "Tunai Fizikal", CreditCard: "Kad Kredit" },
+        trTitle: "Pindah / Bayar Kad", trFrom: "Dari Akaun", trTo: "Ke Akaun", trAmt: "Jumlah (RM)",
+        goalsTitle: "Tabung Simpanan", emptyGoals: "Belum ada tabung. Ketik + Tambah.",
+        goalNameLbl: "Nama Tabung", goalNamePh: "Cth: Dana Kecemasan", goalTypeLbl: "Jenis Simpanan", goalAccLbl: "Pautan Akaun (Pilihan)", noAcc: "-- Tiada pautan --",
+        goalTargetLbl: "Sasaran (RM)", goalSavedLbl: "Terkumpul (RM)", topUp: "+ Tambah",
+        goalTypes: ["Kecemasan", "ASB / ASNB", "Tabung Haji", "Emas", "Deposit Rumah", "Bercuti", "Pendidikan", "Lain-lain"],
+        debtsTitle: "Hutang Saya & Orang Hutang", emptyDebts: "Belum ada rekod hutang.", debtIowe: "Hutang Saya", debtOwed: "Orang Hutang Saya",
+        debtNameLbl: "Nama / Bank", debtNamePh: "Cth: Pinjaman Kereta, Ahmad", debtDirLbl: "Kategori", debtTypeLbl: "Jenis Pinjaman",
+        debtPrinLbl: "Jumlah Asal (RM)", debtRemLbl: "Baki Semasa (RM)", debtMonLbl: "Bayaran Bulanan (RM)", debtDueLbl: "Tarikh Bayar (1–31)", debtAccLbl: "Pautan Akaun",
+        debtTypes: ["Peribadi", "Pinjaman Kereta", "Pinjaman Rumah", "Kad Kredit", "Pendidikan", "Perniagaan", "Lain-lain"],
+        payDebt: "+ Bayar / Tolak", payDebtTitle: "Bayar Hutang", payDebtAmt: "Jumlah (RM)", payDebtAcc: "Akaun",
+        recordsTitle: "Semua Rekod", searchPh: "Cari makan, gaji, akaun...",
+        cats: { all: "Semua", income: "Pendapatan", needs: "Keperluan", wants: "Kehendak", save: "Simpan" },
+        subcats: { food_groceries: "Makan & Dapur", home_bills: "Rumah & Bil", transport: "Pengangkutan", health_family: "Kesihatan & Keluarga", coffee_fun: "Kopi & Hiburan", shopping: "Membeli-belah", savings: "Simpanan", salary_income: "Gaji & Pendapatan", transfer: "Pindahan", cc_payment: "Bayar Kad", debt_pay: "Bayar Hutang" },
+        addTitle: "Tambah Transaksi", editTitle: "Edit Transaksi", tabAi: "Teks / Auto Parse", tabManual: "Manual Entry",
+        aiLbl: "Taip transaksi (asing guna koma)", aiPh: 'Cth: "gaji 4500 maybank, makan 12 tng 13:30"', aiSave: "Baca & Simpan",
+        descLbl: "Butiran", descPh: "Cth: Gaji / Makan tengah hari", amtLbl: "Jumlah (RM)", amtPh: "Cth: 15.50",
+        catLbl: "Kategori", subcatLbl: "Sub-Kategori", accLbl: "Akaun", dateLbl: "Tarikh", timeLbl: "Masa",
+        menuTitle: "Menu", menuBills: "Peringatan Bil", menuCalc: "Kalkulator Kewangan (6 Tab)", menuSec: "Keselamatan & Auto-Log Masuk",
+        menuSync: "Storan & Cloud Sync", menuExport: "Sandaran (JSON)", menuImport: "Import (JSON)", menuLogout: "Log Keluar",
+        billNameLbl: "Nama Bil", billTypeLbl: "Jenis Bil", billAmtLbl: "Jumlah (RM)", billDueLbl: "Tarikh (1–31)", billAccLbl: "Akaun", billAutoLbl: "Tolakan automatik bila bayar", billPayNow: "Bayar", billEmpty: "Belum ada bil.",
+        billTypes: ["Utiliti", "Sewa", "Internet / Telco", "Kereta", "Insurans", "Langganan", "Pinjaman", "Lain-lain"],
+        secTitle: "Keselamatan & Auto-Log Masuk", secDurLbl: "Tempoh Sesi (Auto Logout)",
+        secDurs: { "15": "15 Minit", "60": "1 Jam", "1440": "24 Jam", "10080": "7 Hari", "43200": "30 Hari", "0": "Jangan Log Keluar" },
+        secBioLbl: "Cap Jari / Biometrik (WebAuthn)", secBioOn: "Aktifkan", secBioOff: "Nyahaktifkan", secBioOk: "Biometrik berjaya diaktifkan.", secBioOffOk: "Biometrik dinyahaktifkan.", secBioFallback: "Peranti/HTTPS tidak menyokong WebAuthn. Guna PIN.",
+        syncTitle: "Storan & Cloud Sync", syncModeLbl: "Mod Storan", syncModeLocal: "Lokal Sahaja (Disyorkan)", syncModeCloud: "Cloud Sync (Google Sheets)",
+        syncLocalNote: "Data disimpan terus dalam peranti anda tanpa setup. Gunakan Sandaran JSON untuk simpan atau pindah peranti.",
+        syncBadgeLocal: "Lokal", syncBadgeCloud: "Cloud", syncUrlLbl: "URL Google Apps Script Web App", syncUrlPh: "Tampal URL /exec di sini",
+        syncSaveUrl: "Simpan", syncPush: "Push", syncPull: "Pull", syncNoUrl: "Sila tampal URL Apps Script dahulu.",
+        calcTitle: "Kalkulator Kewangan", calcTabs: { normal: "Biasa", loan: "Pinjaman", savings: "Simpanan", dsr: "DSR", tax: "Cukai", zakat: "Zakat" },
+        calcBtn: "Kira", calcExpr: "Ungkapan (RM)", calcLoanAmt: "Jumlah Pinjaman (RM)", calcRate: "Kadar Faedah (%/thn)", calcTenure: "Tempoh (Tahun)",
+        calcMonDep: "Simpanan Bulanan (RM)", calcRetRate: "Kadar Pulangan (%/thn)", calcNetInc: "Pendapatan Bersih Bulanan (RM)", calcCommit: "Jumlah Komitmen Bulanan (RM)",
+        calcAnnInc: "Pendapatan Tahunan (RM)", calcRelief: "Pelepasan Cukai (RM)", calcEstTax: "Anggar Cukai", calcGrossMo: "Pendapatan Kasar Bulanan (RM)",
+        calcDed: "Tolakan Dibenarkan (RM)", calcZakatBtn: "Kira 2.5%", zakatStateLbl: "Pilih Agensi Zakat Negeri", zakatOpen: "Buka Kalkulator Rasmi",
+        savedToast: "Berjaya disimpan.", deletedToast: "Rekod dipadam.", badAmt: "Masukkan jumlah yang sah."
+      },
+      en: {
+        htmlLang: "en", allMonths: "All Months", allAccs: "All Accounts",
+        gateSub: "Enter email, 1-device license & PIN to sign in.",
+        gateWelcome: e => `Welcome back, ${e}`, gateSwitch: "Switch account",
+        gateEmailLbl: "Email", gateEmailPh: "Example: name@gmail.com",
+        gateLicLbl: "License Key (1 Device)", gateLicPh: "Example: BRM-2026-XXXX",
+        gatePassLbl: "PIN / Password", gatePassPh: "Minimum 4 characters",
+        gateBtn: "Sign In", gateBio: "Thumbprint / Biometric Unlock", gateDemo: "Quick Unlock (Demo Mode)",
+        gateErr: "Enter a valid email & PIN/password (min. 4 chars).", gateWrongPass: "Incorrect PIN / password.",
+        bioNoCred: "Sign in with PIN first & enable Thumbprint in Security.",
+        bioFail: "Biometric verification cancelled/failed (HTTPS required).",
+        heroNetMonth: m => `Monthly Net • ${m}`, heroAvailAll: "Total Available Money", heroAvailSub: v => `Total Available Money: ${v}`,
+        heroAssets: "Total Assets", heroDebt: "Debts & Card Used", score: s => `Score ${s}/100`,
+        kpiInc: "INCOME", kpiExp: "EXPENSES", kpiSav: "SAVINGS", kpiBal: "NET CASHFLOW", kpiCnt: "TRANSACTIONS", kpiRate: "SAVINGS RATE",
+        vsLast: "VS Last Month", rateSub: "Target ≥ 20%", catChart: "Category Breakdown", dailyChart: "Daily Expenses", trendChart: "Monthly Trend",
+        allocTitle: "Budget 50 / 30 / 20", colCat: "Category", colAmt: "RM", colPct: "%", targetLbl: "Target",
+        tapPoint: "Tap a chart point for details.", recent: "Recent Transactions", seeAll: "View all →",
+        emptyTx: "No records yet. Tap (+) to start.", noExp: "No expenses recorded.", noTrend: "Add transactions to see trend.",
+        nav: { home: "Home", accounts: "Accounts", savings: "Goals", debts: "Debts", records: "Records" },
+        sideCalc: "Calculator (6 Tabs)", sideMenu: "Menu & Settings",
+        accTitle: "Accounts & Cards", accTxTitle: "Account Transaction History", transfer: "⇄ Transfer", add: "+ Add", save: "Save", edit: "Edit", del: "Delete",
+        sumAssets: "Total Assets", sumPhys: "Cash", sumDebt: "Debts", sumCc: "Card Avail.",
+        mInflow: "Inflow (Selected Month)", mOutflow: "Outflow (Selected Month)",
+        accNameLbl: "Account Name", accNamePh: "e.g. Maybank, TnG, Visa", accTypeLbl: "Account Type",
+        accBalLbl: "Balance (RM)", accBalPh: "Enter current balance", accLimLbl: "Credit Limit (RM)", accLimPh: "e.g. 5000", accUsedLbl: "Amount Used (RM)", accUsedPh: "e.g. 450",
+        accTypes: { Bank: "Bank", eWallet: "eWallet", Tunai: "Cash", CreditCard: "Credit Card" },
+        trTitle: "Transfer / Pay Card", trFrom: "From Account", trTo: "To Account", trAmt: "Amount (RM)",
+        goalsTitle: "Savings Goals", emptyGoals: "No goals yet. Tap + Add.",
+        goalNameLbl: "Goal Name", goalNamePh: "e.g. Emergency Fund", goalTypeLbl: "Savings Type", goalAccLbl: "Linked Account (Optional)", noAcc: "-- No link --",
+        goalTargetLbl: "Target (RM)", goalSavedLbl: "Saved (RM)", topUp: "+ Top Up",
+        goalTypes: ["Emergency Fund", "ASB / ASNB", "Tabung Haji", "Gold", "Home Deposit", "Travel", "Education", "Other"],
+        debtsTitle: "Debts & Money Owed", emptyDebts: "No debt records yet.", debtIowe: "I Owe", debtOwed: "Owed to Me",
+        debtNameLbl: "Name / Bank", debtNamePh: "e.g. Car Loan, Ahmad", debtDirLbl: "Direction", debtTypeLbl: "Loan Type",
+        debtPrinLbl: "Principal (RM)", debtRemLbl: "Remaining (RM)", debtMonLbl: "Monthly (RM)", debtDueLbl: "Due Day (1–31)", debtAccLbl: "Linked Account",
+        debtTypes: ["Personal", "Car Loan", "Home Loan", "Credit Card", "Education", "Business", "Other"],
+        payDebt: "+ Pay / Deduct", payDebtTitle: "Pay Debt", payDebtAmt: "Amount (RM)", payDebtAcc: "Account",
+        recordsTitle: "All Records", searchPh: "Search description, account...",
+        cats: { all: "All", income: "Income", needs: "Needs", wants: "Wants", save: "Savings" },
+        subcats: { food_groceries: "Food & Groceries", home_bills: "Home & Bills", transport: "Transport", health_family: "Health & Family", coffee_fun: "Coffee & Fun", shopping: "Shopping", savings: "Savings", salary_income: "Salary & Income", transfer: "Transfer", cc_payment: "Card Payment", debt_pay: "Debt Payment" },
+        addTitle: "Add Transaction", editTitle: "Edit Transaction", tabAi: "Text / Auto Parse", tabManual: "Manual Entry",
+        aiLbl: "Type transactions (comma separated)", aiPh: 'e.g. "salary 4500 maybank, lunch 12 tng 13:30"', aiSave: "Parse & Save",
+        descLbl: "Description", descPh: "e.g. Salary / Lunch", amtLbl: "Amount (RM)", amtPh: "e.g. 15.50",
+        catLbl: "Category", subcatLbl: "Sub-Category", accLbl: "Account", dateLbl: "Date", timeLbl: "Time",
+        menuTitle: "Menu", menuBills: "Bill Reminders", menuCalc: "Financial Calculators (6 Tabs)", menuSec: "Security & Auto-Login",
+        menuSync: "Storage & Cloud Sync", menuExport: "Backup (JSON)", menuImport: "Import (JSON)", menuLogout: "Log Out",
+        billNameLbl: "Bill Name", billTypeLbl: "Bill Type", billAmtLbl: "Amount (RM)", billDueLbl: "Due Day (1–31)", billAccLbl: "Account", billAutoLbl: "Auto-deduct when paid", billPayNow: "Pay Now", billEmpty: "No bills yet.",
+        billTypes: ["Utilities", "Rent", "Internet / Telco", "Car", "Insurance", "Subscription", "Loan", "Other"],
+        secTitle: "Security & Auto-Login", secDurLbl: "Session (Auto Logout)",
+        secDurs: { "15": "15 Min", "60": "1 Hour", "1440": "24 Hours", "10080": "7 Days", "43200": "30 Days", "0": "Never Logout" },
+        secBioLbl: "Thumbprint / Biometric (WebAuthn)", secBioOn: "Enable", secBioOff: "Disable", secBioOk: "Biometrics enabled.", secBioOffOk: "Biometrics disabled.", secBioFallback: "Device/HTTPS does not support WebAuthn. Use PIN.",
+        syncTitle: "Storage & Cloud Sync", syncModeLbl: "Storage Mode", syncModeLocal: "Local Only (Recommended)", syncModeCloud: "Cloud Sync (Google Sheets)",
+        syncLocalNote: "Data is stored directly on your device with zero setup. Use JSON Backup to save or move devices.",
+        syncBadgeLocal: "Local", syncBadgeCloud: "Cloud", syncUrlLbl: "Google Apps Script Web App URL", syncUrlPh: "Paste /exec URL here",
+        syncSaveUrl: "Save", syncPush: "Push", syncPull: "Pull", syncNoUrl: "Please paste an Apps Script URL first.",
+        calcTitle: "Financial Calculators", calcTabs: { normal: "Normal", loan: "Loan", savings: "Savings", dsr: "DSR", tax: "Tax", zakat: "Zakat" },
+        calcBtn: "Calculate", calcExpr: "Expression (RM)", calcLoanAmt: "Loan Amount (RM)", calcRate: "Interest Rate (%/yr)", calcTenure: "Tenure (Years)",
+        calcMonDep: "Monthly Deposit (RM)", calcRetRate: "Return Rate (%/yr)", calcNetInc: "Net Monthly Income (RM)", calcCommit: "Total Monthly Commitments (RM)",
+        calcAnnInc: "Annual Income (RM)", calcRelief: "Tax Reliefs (RM)", calcEstTax: "Estimate Tax", calcGrossMo: "Monthly Gross Income (RM)",
+        calcDed: "Allowable Deductions (RM)", calcZakatBtn: "Calculate 2.5%", zakatStateLbl: "Select State Zakat Agency", zakatOpen: "Open Official Calculator",
+        savedToast: "Saved successfully.", deletedToast: "Record deleted.", badAmt: "Enter a valid amount."
+      },
+      mix: {
+        htmlLang: "ms", allMonths: "Semua Bulan", allAccs: "Semua Akaun",
+        gateSub: "Masukkan emel, license 1-device & PIN untuk access BijakRM.",
+        gateWelcome: e => `Welcome back, ${e}`, gateSwitch: "Tukar akaun",
+        gateEmailLbl: "Email", gateEmailPh: "Cth: nama@gmail.com",
+        gateLicLbl: "License Key (1 Device)", gateLicPh: "Cth: BRM-2026-XXXX",
+        gatePassLbl: "PIN / Password", gatePassPh: "Min. 4 aksara",
+        gateBtn: "Sign In", gateBio: "Cap Jari / Biometric", gateDemo: "Demo Mode (Quick Unlock)",
+        gateErr: "Check email & PIN (min. 4 aksara).", gateWrongPass: "PIN / password salah.",
+        bioNoCred: "Login guna PIN dulu & enable Cap Jari dalam Security.",
+        bioFail: "Biometric gagal/dibatalkan (perlu HTTPS).",
+        heroNetMonth: m => `Net Cashflow • ${m}`, heroAvailAll: "Total Duit Available", heroAvailSub: v => `Total Duit Available: ${v}`,
+        heroAssets: "Total Assets", heroDebt: "Hutang & Card Used", score: s => `Score ${s}/100`,
+        kpiInc: "GAJI / INCOME", kpiExp: "BELANJA", kpiSav: "SIMPANAN", kpiBal: "CASHFLOW", kpiCnt: "REKOD", kpiRate: "SAVINGS RATE",
+        vsLast: "VS Bulan Lepas", rateSub: "Target ≥ 20%", catChart: "Agihan Kategori", dailyChart: "Belanja Harian", trendChart: "Monthly Trend",
+        allocTitle: "Bajet 50 / 30 / 20", colCat: "Kategori", colAmt: "RM", colPct: "%", targetLbl: "Target",
+        tapPoint: "Tap titik graf untuk detail.", recent: "Transaksi Terbaru", seeAll: "View all →",
+        emptyTx: "Belum ada rekod. Tap (+) untuk mula.", noExp: "Tiada belanja direkod.", noTrend: "Add transaksi untuk lihat trend.",
+        nav: { home: "Home", accounts: "Akaun", savings: "Goals", debts: "Hutang", records: "Rekod" },
+        sideCalc: "Calculator (6 Tabs)", sideMenu: "Menu & Settings",
+        accTitle: "Akaun & Kad", accTxTitle: "History Transaksi Akaun", transfer: "⇄ Transfer", add: "+ Add", save: "Save", edit: "Edit", del: "Delete",
+        sumAssets: "Total Assets", sumPhys: "Cash Fizikal", sumDebt: "Hutang", sumCc: "Card Avail.",
+        mInflow: "Inflow (Month)", mOutflow: "Outflow (Month)",
+        accNameLbl: "Nama Akaun", accNamePh: "Cth: Maybank, TnG, Visa", accTypeLbl: "Jenis Akaun",
+        accBalLbl: "Balance (RM)", accBalPh: "Masukkan baki semasa", accLimLbl: "Credit Limit (RM)", accLimPh: "Cth: 5000", accUsedLbl: "Used Amount (RM)", accUsedPh: "Cth: 450",
+        accTypes: { Bank: "Bank", eWallet: "eWallet", Tunai: "Cash Fizikal", CreditCard: "Credit Card" },
+        trTitle: "Transfer / Bayar Kad", trFrom: "Dari Akaun", trTo: "Ke Akaun", trAmt: "Amount (RM)",
+        goalsTitle: "Savings Goals", emptyGoals: "Belum ada goal. Tap + Add.",
+        goalNameLbl: "Nama Goal", goalNamePh: "Cth: Emergency Fund", goalTypeLbl: "Jenis Simpanan", goalAccLbl: "Linked Account (Optional)", noAcc: "-- Tiada link --",
+        goalTargetLbl: "Target (RM)", goalSavedLbl: "Terkumpul (RM)", topUp: "+ Top Up",
+        goalTypes: ["Emergency", "ASB / ASNB", "Tabung Haji", "Emas", "Deposit Rumah", "Bercuti", "Education", "Lain-lain"],
+        debtsTitle: "Hutang & Owed", emptyDebts: "Belum ada rekod hutang.", debtIowe: "Hutang Saya", debtOwed: "Orang Hutang Saya",
+        debtNameLbl: "Nama / Bank", debtNamePh: "Cth: Car Loan, Ahmad", debtDirLbl: "Kategori", debtTypeLbl: "Jenis Pinjaman",
+        debtPrinLbl: "Principal (RM)", debtRemLbl: "Baki (RM)", debtMonLbl: "Monthly (RM)", debtDueLbl: "Due Day (1–31)", debtAccLbl: "Linked Account",
+        debtTypes: ["Personal", "Car Loan", "Home Loan", "Credit Card", "Education", "Business", "Lain-lain"],
+        payDebt: "+ Bayar / Tolak", payDebtTitle: "Bayar Hutang", payDebtAmt: "Amount (RM)", payDebtAcc: "Akaun",
+        recordsTitle: "Semua Rekod", searchPh: "Cari makan, gaji, akaun...",
+        cats: { all: "Semua", income: "Income", needs: "Needs", wants: "Wants", save: "Savings" },
+        subcats: { food_groceries: "Makan & Dapur", home_bills: "Rumah & Bills", transport: "Transport", health_family: "Health & Family", coffee_fun: "Coffee & Fun", shopping: "Shopping", savings: "Savings", salary_income: "Gaji & Income", transfer: "Transfer", cc_payment: "Bayar Card", debt_pay: "Debt Payment" },
+        addTitle: "Add Transaction", editTitle: "Edit Transaction", tabAi: "Text / Auto Parse", tabManual: "Manual Entry",
+        aiLbl: "Taip transaksi (asing guna koma)", aiPh: 'Cth: "gaji 4500 maybank, makan 12 tng 13:30"', aiSave: "Parse & Save",
+        descLbl: "Detail", descPh: "Cth: Gaji / Makan tengah hari", amtLbl: "Amount (RM)", amtPh: "Cth: 15.50",
+        catLbl: "Kategori", subcatLbl: "Sub-Kategori", accLbl: "Akaun", dateLbl: "Date", timeLbl: "Time",
+        menuTitle: "Menu", menuBills: "Bill Reminders", menuCalc: "Calculator (6 Tabs)", menuSec: "Security & Auto-Login",
+        menuSync: "Storage & Cloud Sync", menuExport: "Backup (JSON)", menuImport: "Import (JSON)", menuLogout: "Log Out",
+        billNameLbl: "Nama Bil", billTypeLbl: "Jenis Bil", billAmtLbl: "Amount (RM)", billDueLbl: "Due Day (1–31)", billAccLbl: "Akaun", billAutoLbl: "Auto-deduct bila bayar", billPayNow: "Bayar Now", billEmpty: "Belum ada bil.",
+        billTypes: ["Utiliti", "Sewa", "Internet / Telco", "Kereta", "Insurans", "Subscription", "Loan", "Lain-lain"],
+        secTitle: "Security & Auto-Login", secDurLbl: "Session (Auto Logout)",
+        secDurs: { "15": "15 Min", "60": "1 Hour", "1440": "24 Hours", "10080": "7 Days", "43200": "30 Days", "0": "Never Logout" },
+        secBioLbl: "Cap Jari / Biometric (WebAuthn)", secBioOn: "Enable", secBioOff: "Disable", secBioOk: "Biometric enabled.", secBioOffOk: "Biometric disabled.", secBioFallback: "Device/HTTPS tak support WebAuthn. Guna PIN.",
+        syncTitle: "Storage & Cloud Sync", syncModeLbl: "Storage Mode", syncModeLocal: "Local Only (Recommended)", syncModeCloud: "Cloud Sync (Google Sheets)",
+        syncLocalNote: "Data simpan dalam device (zero setup). Guna Backup JSON untuk simpan atau pindah HP.",
+        syncBadgeLocal: "Local", syncBadgeCloud: "Cloud", syncUrlLbl: "Apps Script Web App URL", syncUrlPh: "Paste /exec URL di sini",
+        syncSaveUrl: "Save", syncPush: "Push", syncPull: "Pull", syncNoUrl: "Paste URL Apps Script dulu.",
+        calcTitle: "Financial Calculator", calcTabs: { normal: "Normal", loan: "Loan", savings: "Savings", dsr: "DSR", tax: "Tax", zakat: "Zakat" },
+        calcBtn: "Calculate", calcExpr: "Expression (RM)", calcLoanAmt: "Loan Amount (RM)", calcRate: "Interest Rate (%/yr)", calcTenure: "Tenure (Years)",
+        calcMonDep: "Monthly Deposit (RM)", calcRetRate: "Return Rate (%/yr)", calcNetInc: "Net Monthly Income (RM)", calcCommit: "Total Commitments (RM)",
+        calcAnnInc: "Annual Income (RM)", calcRelief: "Tax Reliefs (RM)", calcEstTax: "Estimate Tax", calcGrossMo: "Monthly Gross Income (RM)",
+        calcDed: "Allowable Deductions (RM)", calcZakatBtn: "Kira 2.5%", zakatStateLbl: "Pilih Zakat Negeri", zakatOpen: "Buka Calculator Rasmi",
+        savedToast: "Saved!", deletedToast: "Rekod dipadam.", badAmt: "Masukkan amount yang sah."
+      }
+    };
+
+    const LABEL_MAP = {
+      "kecemasan": 0, "emergency": 0, "emergency fund": 0, "asb / asnb": 1, "tabung haji": 2, "emas": 3, "gold": 3, "deposit rumah": 4, "home deposit": 4, "bercuti": 5, "travel": 5, "pendidikan": 6, "education": 6, "lain-lain": 7, "other": 7,
+      "peribadi": 0, "personal": 0, "pinjaman kereta": 1, "car loan": 1, "pinjaman rumah": 2, "home loan": 2, "kad kredit": 3, "credit card": 3, "perniagaan": 5, "business": 5,
+      "utiliti": 0, "utilities": 0, "sewa": 1, "rent": 1, "internet / telco": 2, "kereta": 3, "car": 3, "insurans": 4, "insurance": 4, "langganan": 5, "subscription": 5, "pinjaman": 6, "loan": 6,
+      "makan & dapur": "food_groceries", "food & groceries": "food_groceries", "rumah & bil": "home_bills", "home & bills": "home_bills", "pengangkutan": "transport", "transport": "transport", "kesihatan & keluarga": "health_family", "health & family": "health_family", "kopi & hiburan": "coffee_fun", "coffee & fun": "coffee_fun", "shopping": "shopping", "membeli-belah": "shopping", "simpanan": "savings", "savings": "savings", "gaji & pendapatan": "salary_income", "salary & income": "salary_income", "pindahan": "transfer", "transfer": "transfer", "bayar kad": "cc_payment", "card payment": "cc_payment", "bayar hutang": "debt_pay", "debt payment": "debt_pay"
+    };
+
+    const DESC_MAP = {
+      "tunai": { ms: "Tunai", en: "Cash", mix: "Cash" },
+      "gaji bulanan": { ms: "Gaji Bulanan", en: "Monthly Salary", mix: "Gaji Bulanan" },
+      "sewa rumah": { ms: "Sewa Rumah", en: "House Rent", mix: "Sewa Rumah" },
+      "makan tengah hari": { ms: "Makan Tengah Hari", en: "Lunch", mix: "Lunch" },
+      "isi minyak kereta": { ms: "Isi Minyak Kereta", en: "Petrol Refill", mix: "Petrol" },
+      "dana kecemasan": { ms: "Dana Kecemasan", en: "Emergency Fund", mix: "Emergency Fund" },
+      "pinjaman kereta": { ms: "Pinjaman Kereta", en: "Car Loan", mix: "Car Loan" },
+      "tnb elektrik": { ms: "TNB Elektrik", en: "TNB Electricity", mix: "TNB Bill" }
+    };
+
+    function translateLabel(k, r, i) {
+      const d = t(), key = String(r || "").trim().toLowerCase();
+      if (k === "goalType") return d.goalTypes[typeof i === "number" ? i : (LABEL_MAP[key] ?? 7)] || r || "";
+      if (k === "debtType") return d.debtTypes[typeof i === "number" ? i : (LABEL_MAP[key] ?? 0)] || r || "";
+      if (k === "billType") return d.billTypes[typeof i === "number" ? i : (LABEL_MAP[key] ?? 0)] || r || "";
+      if (k === "subcat") { const sk = r && d.subcats[r] ? r : (LABEL_MAP[key] || ""); return d.subcats[sk] || r || ""; }
+      if (k === "acc") return key === "tunai" ? (d.accTypes?.Tunai || r) : (r || "");
+      if (k === "desc") { const h = DESC_MAP[key]; return h ? (h[lang] || r) : r; }
+      return r || "";
+    }
+
+    const NAV_ICONS = {
+      home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>`,
+      accounts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>`,
+      savings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>`,
+      debts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>`,
+      records: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>`
+    };
+
+    function getDeviceId() {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id) { id = "DEV-" + Math.random().toString(36).slice(2, 10).toUpperCase(); localStorage.setItem(DEVICE_ID_KEY, id); }
+      return id;
+    }
+
+    function emptyState() {
+      return {
+        accounts: [
+          { id: 1, name: "Tunai", type: "Tunai", balance: 0, creditLimit: 0, used: 0 },
+          { id: 2, name: "Maybank", type: "Bank", balance: 0, creditLimit: 0, used: 0 },
+          { id: 3, name: "TnG eWallet", type: "eWallet", balance: 0, creditLimit: 0, used: 0 },
+          { id: 4, name: "CIMB Visa", type: "CreditCard", balance: 5000, creditLimit: 5000, used: 0 }
+        ],
+        tx: [], goals: [], debts: [], bills: []
+      };
+    }
+
+    let lang = ["ms", "en", "mix"].includes(localStorage.getItem(LANG_KEY)) ? localStorage.getItem(LANG_KEY) : "ms";
+    let currentTab = "home";
+    let state = (() => {
+      try { return Object.assign(emptyState(), JSON.parse(localStorage.getItem(STORE_KEY) || "null") || {}); }
+      catch { return emptyState(); }
+    })();
+    let logoTapCount = 0, logoTapTimer = null, admLastKey = "", admLastEmail = "";
+
+    const t = () => T[lang] || T.ms;
+    const fmt = n => "RM " + Number(n || 0).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const nowTime = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+    const nowDate = () => new Date().toISOString().slice(0, 10);
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("Key disalin."); }
+      catch { toast("Gagal salin."); }
+      document.body.removeChild(ta);
+    }
+
+    function save() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      populateMonths();
+      populateAccFilter();
+      render();
+    }
+
+    function getAuth() { try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch { return null; } }
+    function getSyncMode() { return localStorage.getItem(SYNC_MODE_KEY) === "cloud" ? "cloud" : "local"; }
+    function getSyncUrl() { return (localStorage.getItem(SYNC_URL_KEY) || DEFAULT_SYNC_URL || "").trim(); }
+    async function sha256(str) {
+      try {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+      } catch { return str; }
+    }
+
+    function setLang(val) {
+      lang = ["ms", "en", "mix"].includes(val) ? val : "ms";
+      localStorage.setItem(LANG_KEY, lang);
+      applyLang();
+      render();
+    }
+
+    function renderNav() {
+      const d = t(), keys = ["home", "accounts", "savings", "debts", "records"];
+      document.getElementById("bottom-nav").innerHTML = keys.map(k => `<button type="button" class="bnav-btn ${currentTab === k ? "active" : ""}" onclick="setTab('${k}')">${NAV_ICONS[k]}<span>${d.nav[k]}</span></button>`).join("");
+      document.getElementById("side-nav").innerHTML = keys.map(k => `<button type="button" class="snav-btn ${currentTab === k ? "active" : ""}" onclick="setTab('${k}')">${NAV_ICONS[k]}<span>${d.nav[k]}</span></button>`).join("");
+    }
+
+    function applyLang() {
+      const d = t();
+      document.documentElement.lang = d.htmlLang;
+      const gSel = document.getElementById("gate-lang-sel"); if (gSel) gSel.value = lang;
+      const hSel = document.getElementById("lang-sel"); if (hSel) hSel.value = lang;
+      setText("gate-sub", d.gateSub); setText("gate-switch-btn", d.gateSwitch);
+      setText("gate-email-lbl", d.gateEmailLbl); const ge = document.getElementById("g-email"); if (ge) ge.placeholder = d.gateEmailPh;
+      setText("gate-lic-lbl", d.gateLicLbl); const gl = document.getElementById("g-lic"); if (gl) { gl.placeholder = d.gateLicPh; gl.value = localStorage.getItem(LICENSE_KEY) || ""; }
+      setText("gate-pass-lbl", d.gatePassLbl); const gp = document.getElementById("g-pass"); if (gp) gp.placeholder = d.gatePassPh;
+      setText("g-btn", d.gateBtn); setText("g-bio", d.gateBio); setText("g-demo", d.gateDemo);
+      setText("gate-dev-pill", `Device: ${getDeviceId()}`);
+      setText("side-calc-btn", d.sideCalc); setText("side-menu-btn", d.sideMenu);
+      setText("lbl-hero-assets", d.heroAssets); setText("lbl-hero-debt", d.heroDebt);
+      setText("kpi-inc-lbl", d.kpiInc); setText("kpi-exp-lbl", d.kpiExp); setText("kpi-sav-lbl", d.kpiSav);
+      setText("kpi-bal-lbl", d.kpiBal); setText("kpi-cnt-lbl", d.kpiCnt); setText("kpi-rate-lbl", d.kpiRate);
+      setText("lbl-alloc-title", d.allocTitle); setText("lbl-cat-chart", d.catChart);
+      setText("lbl-daily-chart", d.dailyChart); setText("lbl-trend-chart", d.trendChart);
+      setText("lbl-recent", d.recent); setText("lbl-seeall", d.seeAll);
+      setText("lbl-acc-title", d.accTitle); setText("lbl-acc-tx-title", d.accTxTitle);
+      setText("btn-transfer", d.transfer); setText("btn-add-acc", d.add);
+      setText("lbl-sum-assets", d.sumAssets); setText("lbl-sum-phys", d.sumPhys);
+      setText("lbl-sum-debt", d.sumDebt); setText("lbl-sum-cc", d.sumCc);
+      setText("lbl-m-inflow", d.mInflow); setText("lbl-m-outflow", d.mOutflow);
+      setText("lbl-goals-title", d.goalsTitle); setText("btn-add-goal", d.add);
+      setText("lbl-debts-title", d.debtsTitle); setText("btn-add-debt", d.add);
+      setText("lbl-rec-title", d.recordsTitle);
+      const rs = document.getElementById("rec-search"); if (rs) rs.placeholder = d.searchPh;
+      const cf = document.getElementById("cat-filter");
+      if (cf) {
+        const cur = cf.value || "all";
+        cf.innerHTML = ["all", "income", "needs", "wants", "save"].map(k => `<option value="${k}">${d.cats[k]}</option>`).join("");
+        cf.value = cur;
+      }
+      renderNav();
+      populateMonths();
+      populateAccFilter();
+      syncGateWelcome();
+    }
+
+    function syncGateWelcome() {
+      const a = getAuth(), wrap = document.getElementById("gate-welcome"), ew = document.getElementById("gate-email-wrap");
+      if (a && a.email && !a.demo) {
+        wrap.classList.remove("hidden"); ew.classList.add("hidden");
+        setText("gate-welcome-txt", t().gateWelcome(a.email));
+        document.getElementById("g-email").value = a.email;
+      } else {
+        wrap.classList.add("hidden"); ew.classList.remove("hidden");
+      }
+    }
+
+    function switchAccount() {
+      const a = getAuth();
+      if (a) { a.loggedIn = false; delete a.email; localStorage.setItem(AUTH_KEY, JSON.stringify(a)); }
+      syncGateWelcome();
+    }
+
+    function tapLogoAdmin() {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      if (logoTapCount >= 5) { logoTapCount = 0; openAdminModal(); return; }
+      toast(`${5 - logoTapCount}x lagi Admin`);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2500);
+    }
+
+    function getAdmSecret() { return sessionStorage.getItem(ADM_SECRET_KEY) || ""; }
+    async function admCall(qs) {
+      const base = getSyncUrl();
+      if (!base) return { ok: false, message: "URL Apps Script kosong." };
+      const sep = base.includes("?") ? "&" : "?";
+      const r = await fetch(`${base}${sep}${qs}&adminSecret=${encodeURIComponent(getAdmSecret())}`);
+      return r.json();
+    }
+
+    function openAdminModal() {
+      const saved = getAdmSecret();
+      openModal(`<div class="title"><span>Admin Lesen BijakRM</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div id="adm-login" class="stack ${saved ? "hidden" : ""}"><div class="field"><label>ADMIN_SECRET</label><input id="adm-sec-inp" type="password" placeholder="Masukkan ADMIN_SECRET" /></div><button type="button" class="btn-primary" onclick="admLogin()">Masuk Admin</button></div><div id="adm-panel" class="stack ${saved ? "" : "hidden"}"><div class="field"><label>Emel pembeli (pilihan)</label><input id="adm-email" type="email" placeholder="pembeli@gmail.com" /></div><button type="button" class="btn-primary" onclick="admCreate()">+ Jana Lesen Baru (1 Peranti)</button><div id="adm-last" class="adm-box hidden"><div id="adm-last-txt" style="font-weight:700;margin-bottom:8px;word-break:break-all;"></div><div class="grid-2"><button type="button" class="btn-soft btn-sm" onclick="admCopy()">Salin Key</button><button type="button" class="btn-yellow btn-sm" onclick="admWa()">WhatsApp</button></div></div><div class="grid-2"><button type="button" class="btn-ghost btn-sm" onclick="admList()">Muat Senarai</button><button type="button" class="btn-danger btn-sm" onclick="admLogout()">Log Keluar</button></div></div><div id="adm-msg" class="muted" style="margin-top:8px;word-break:break-all;"></div><div id="adm-list" style="margin-top:8px;"></div>`);
+      if (saved) admList();
+    }
+
+    async function admLogin() {
+      const s = (document.getElementById("adm-sec-inp")?.value || "").trim();
+      if (!s) { setText("adm-msg", "Masukkan ADMIN_SECRET."); return; }
+      sessionStorage.setItem(ADM_SECRET_KEY, s);
+      setText("adm-msg", "Menyemak...");
+      const res = await admCall("action=admin_list");
+      if (!res.ok) { sessionStorage.removeItem(ADM_SECRET_KEY); setText("adm-msg", res.message || "Gagal."); return; }
+      document.getElementById("adm-login")?.classList.add("hidden");
+      document.getElementById("adm-panel")?.classList.remove("hidden");
+      renderAdmList(res.licenses || []);
+    }
+
+    function admLogout() {
+      sessionStorage.removeItem(ADM_SECRET_KEY);
+      document.getElementById("adm-login")?.classList.remove("hidden");
+      document.getElementById("adm-panel")?.classList.add("hidden");
+      document.getElementById("adm-list").innerHTML = "";
+      setText("adm-msg", "Log keluar admin.");
+    }
+
+    async function admList() {
+      setText("adm-msg", "Memuatkan...");
+      const res = await admCall("action=admin_list");
+      if (!res.ok) { setText("adm-msg", res.message || "Gagal."); return; }
+      renderAdmList(res.licenses || []);
+    }
+
+    function renderAdmList(list) {
+      setText("adm-msg", `${list.length} lesen.`);
+      document.getElementById("adm-list").innerHTML = list.slice().reverse().map(l => `<div class="item-card"><div class="item-top"><strong>${esc(l.licenseKey)}</strong><span class="tag ${l.status === "ACTIVE" ? "t-inc" : "t-want"}">${esc(l.status)}</span></div><div class="muted" style="word-break:break-all;">Emel: ${esc(l.email || "-")}<br>Device: ${esc(l.deviceId || "-")}</div><div class="item-actions"><button type="button" class="btn-soft btn-sm" onclick="admReset('${esc(l.licenseKey)}')">Reset Device</button><button type="button" class="${l.status === "ACTIVE" ? "btn-danger" : "btn-primary"} btn-sm" onclick="admToggle('${esc(l.licenseKey)}','${l.status === "ACTIVE" ? "DISABLED" : "ACTIVE"}')">${l.status === "ACTIVE" ? "Disable" : "Aktifkan"}</button></div></div>`).join("");
+    }
+
+    async function admCreate() {
+      const em = (document.getElementById("adm-email")?.value || "").trim();
+      const res = await admCall(`action=admin_create&email=${encodeURIComponent(em)}`);
+      if (!res.ok) { setText("adm-msg", res.message || "Gagal jana."); return; }
+      admLastKey = res.licenseKey; admLastEmail = em;
+      setText("adm-last-txt", `Key: ${admLastKey}${admLastEmail ? ` (${admLastEmail})` : ""}`);
+      document.getElementById("adm-last")?.classList.remove("hidden");
+      document.getElementById("adm-email").value = "";
+      admList();
+    }
+
+    function admCopy() { if (admLastKey) copyTextSafe(admLastKey); }
+    function admWa() {
+      if (!admLastKey) return;
+      const txt = `Lesen BijakRM (1 peranti): ${admLastKey}${admLastEmail ? `\nEmel: ${admLastEmail}` : ""}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank", "noopener");
+    }
+    async function admReset(k) { const res = await admCall(`action=admin_reset_device&licenseKey=${encodeURIComponent(k)}`); setText("adm-msg", res.message || "Reset siap."); admList(); }
+    async function admToggle(k, st) { const res = await admCall(`action=admin_toggle&licenseKey=${encodeURIComponent(k)}&status=${st}`); setText("adm-msg", res.ok ? `${k} -> ${st}` : (res.message || "Gagal.")); admList(); }
+
+    async function loginGate() {
+      const a = getAuth();
+      const email = (document.getElementById("g-email").value.trim() || a?.email || "").toLowerCase();
+      const pass = document.getElementById("g-pass").value.trim();
+      const lic = document.getElementById("g-lic").value.trim().toUpperCase();
+      if (!email.includes("@") || pass.length < 4) { setText("g-err", t().gateErr); return; }
+      if (lic) localStorage.setItem(LICENSE_KEY, lic);
+      if (getSyncMode() === "cloud" && getSyncUrl() && lic) {
+        try {
+          const url = `${getSyncUrl()}${getSyncUrl().includes("?") ? "&" : "?"}action=verify&email=${encodeURIComponent(email)}&licenseKey=${encodeURIComponent(lic)}&deviceId=${encodeURIComponent(getDeviceId())}`;
+          const res = await fetch(url).then(r => r.json());
+          if (res && res.ok === false) { setText("g-err", res.message || "License invalid."); return; }
+        } catch { toast("Offline / CORS: meneruskan secara lokal."); }
+      }
+      const hash = await sha256(pass);
+      if (a && a.email === email && a.passHash && a.passHash !== hash) { setText("g-err", t().gateWrongPass); return; }
+      localStorage.setItem(AUTH_KEY, JSON.stringify(Object.assign({ sessionMin: 10080 }, a || {}, { email, passHash: hash, loggedIn: true, demo: false, ts: Date.now() })));
+      setText("g-err", "");
+      showApp();
+    }
+
+    function demoGate() {
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ email: "demo@bijakrm.my", demo: true, loggedIn: true, sessionMin: 1440, ts: Date.now() }));
+      showApp();
+    }
+
+    async function unlockBiometric() {
+      const a = getAuth();
+      if (!a || !a.bioEnabled || !a.credId || !window.PublicKeyCredential || !navigator.credentials) { toast(t().bioNoCred); return; }
+      try {
+        const challenge = new Uint8Array(16); crypto.getRandomValues(challenge);
+        const rawId = Uint8Array.from(atob(a.credId), c => c.charCodeAt(0));
+        const assertion = await navigator.credentials.get({ publicKey: { challenge, allowCredentials: [{ id: rawId, type: "public-key" }], userVerification: "required", timeout: 30000 } });
+        if (!assertion) { toast(t().bioFail); return; }
+        a.loggedIn = true; a.ts = Date.now();
+        localStorage.setItem(AUTH_KEY, JSON.stringify(a));
+        showApp();
+      } catch { toast(t().bioFail); }
+    }
+
+    function logout() {
+      const a = getAuth();
+      if (a) { a.loggedIn = false; localStorage.setItem(AUTH_KEY, JSON.stringify(a)); }
+      closeModal();
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("bottom-nav").classList.add("hidden");
+      document.getElementById("fab-btn").classList.add("hidden");
+      document.getElementById("gate").classList.remove("hidden");
+      syncGateWelcome();
+    }
+
+    function showApp() {
+      document.getElementById("gate").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.remove("hidden");
+      document.getElementById("fab-btn").classList.remove("hidden");
+      applyLang();
+      render();
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      ["home", "accounts", "savings", "debts", "records"].forEach(k => document.getElementById("pane-" + k).classList.toggle("hidden", k !== tab));
+      renderNav();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openModal(html) { document.getElementById("modal-content").innerHTML = html; document.getElementById("modal-bg").classList.remove("hidden"); }
+    function closeModal() { document.getElementById("modal-bg").classList.add("hidden"); }
+
+    function populateMonths() {
+      const sel = document.getElementById("month-sel"); if (!sel) return;
+      const cur = sel.value, months = [...new Set(state.tx.map(x => String(x.date || "").slice(0, 7)).filter(Boolean))].sort().reverse();
+      sel.innerHTML = `<option value="all">${t().allMonths}</option>` + months.map(m => `<option value="${m}">${m}</option>`).join("");
+      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+    }
+
+    function populateAccFilter() {
+      const sel = document.getElementById("acc-tx-filter"); if (!sel) return;
+      const cur = sel.value || "all";
+      sel.innerHTML = `<option value="all">${t().allAccs}</option>` + state.accounts.map(a => `<option value="${esc(a.name)}">${esc(translateLabel("acc", a.name))}</option>`).join("");
+      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+    }
+
+    function addTx(tx) {
+      state.tx.unshift({ id: Date.now() + Math.floor(Math.random() * 1000), time: nowTime(), date: nowDate(), ...tx });
+      const acc = state.accounts.find(a => a.name === tx.acc);
+      if (acc) {
+        if (acc.type === "CreditCard") {
+          acc.used = Math.max(0, Number(acc.used || 0) + (tx.cat === "income" ? -Number(tx.amount) : Number(tx.amount)));
+          acc.balance = Math.max(0, Number(acc.creditLimit || 0) - Number(acc.used || 0));
+        } else {
+          acc.balance = Number(acc.balance || 0) + (tx.cat === "income" ? Number(tx.amount) : -Number(tx.amount));
+        }
+      }
+      save();
+    }
+
+    function delTx(id) {
+      const idx = state.tx.findIndex(x => String(x.id) === String(id));
+      if (idx < 0) return;
+      const tx = state.tx[idx], acc = state.accounts.find(a => a.name === tx.acc);
+      if (acc) {
+        if (acc.type === "CreditCard") {
+          acc.used = Math.max(0, Number(acc.used || 0) + (tx.cat === "income" ? Number(tx.amount) : -Number(tx.amount)));
+          acc.balance = Math.max(0, Number(acc.creditLimit || 0) - Number(acc.used || 0));
+        } else {
+          acc.balance = Number(acc.balance || 0) + (tx.cat === "income" ? -Number(tx.amount) : Number(tx.amount));
+        }
+      }
+      state.tx.splice(idx, 1);
+      save();
+      toast(t().deletedToast);
+    }
+
+    function openEditTxModal(id) {
+      const tx = state.tx.find(x => String(x.id) === String(id));
+      if (!tx) return;
+      const d = t();
+      const catOpts = ["income", "needs", "wants", "save"].map(k => `<option value="${k}" ${tx.cat === k ? "selected" : ""}>${d.cats[k]}</option>`).join("");
+      const subOpts = Object.keys(d.subcats).map(k => `<option value="${k}" ${(tx.subKey || "") === k ? "selected" : ""}>${d.subcats[k]}</option>`).join("");
+      const accOpts = state.accounts.map(a => `<option value="${esc(a.name)}" ${tx.acc === a.name ? "selected" : ""}>${esc(translateLabel("acc", a.name))}</option>`).join("");
+      openModal(`<div class="title"><span>${d.editTitle}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="stack"><div class="field"><label>${d.descLbl}</label><input id="e-desc" value="${esc(tx.desc)}" /></div><div class="field"><label>${d.amtLbl}</label><input id="e-amt" type="number" step="0.01" value="${tx.amount}" /></div><div class="grid-2"><div class="field"><label>${d.catLbl}</label><select id="e-cat">${catOpts}</select></div><div class="field"><label>${d.subcatLbl}</label><select id="e-subcat">${subOpts}</select></div></div><div class="field"><label>${d.accLbl}</label><select id="e-acc">${accOpts}</select></div><div class="grid-2"><div class="field"><label>${d.dateLbl}</label><input id="e-date" type="date" value="${esc(tx.date || nowDate())}" /></div><div class="field"><label>${d.timeLbl}</label><input id="e-time" type="time" value="${esc(tx.time || nowTime())}" /></div></div><button type="button" class="btn-primary" onclick="saveEditTx('${esc(tx.id)}')">${d.save}</button></div>`);
+    }
+
+    function saveEditTx(id) {
+      const idx = state.tx.findIndex(x => String(x.id) === String(id));
+      if (idx < 0) return;
+      const amount = parseFloat(document.getElementById("e-amt").value);
+      if (!amount || amount <= 0) { toast(t().badAmt); return; }
+      const oldTx = state.tx[idx];
+      const oldAcc = state.accounts.find(a => a.name === oldTx.acc);
+      if (oldAcc) {
+        if (oldAcc.type === "CreditCard") {
+          oldAcc.used = Math.max(0, Number(oldAcc.used || 0) + (oldTx.cat === "income" ? Number(oldTx.amount) : -Number(oldTx.amount)));
+          oldAcc.balance = Math.max(0, Number(oldAcc.creditLimit || 0) - Number(oldAcc.used || 0));
+        } else {
+          oldAcc.balance = Number(oldAcc.balance || 0) + (oldTx.cat === "income" ? -Number(oldTx.amount) : Number(oldTx.amount));
+        }
+      }
+      const updated = {
+        ...oldTx,
+        desc: document.getElementById("e-desc").value.trim() || oldTx.desc,
+        amount,
+        cat: document.getElementById("e-cat").value,
+        subKey: document.getElementById("e-subcat").value,
+        acc: document.getElementById("e-acc").value,
+        date: document.getElementById("e-date").value || oldTx.date,
+        time: document.getElementById("e-time").value || oldTx.time
+      };
+      state.tx[idx] = updated;
+      const newAcc = state.accounts.find(a => a.name === updated.acc);
+      if (newAcc) {
+        if (newAcc.type === "CreditCard") {
+          newAcc.used = Math.max(0, Number(newAcc.used || 0) + (updated.cat === "income" ? -Number(updated.amount) : Number(updated.amount)));
+          newAcc.balance = Math.max(0, Number(newAcc.creditLimit || 0) - Number(newAcc.used || 0));
+        } else {
+          newAcc.balance = Number(newAcc.balance || 0) + (updated.cat === "income" ? Number(updated.amount) : -Number(updated.amount));
+        }
+      }
+      closeModal(); save(); toast(t().savedToast);
+    }
+
+    function openQuickAddModal(mode = "manual") {
+      const d = t();
+      const catOpts = ["income", "needs", "wants", "save"].map(k => `<option value="${k}" ${k === "income" ? "selected" : ""}>${d.cats[k]}</option>`).join("");
+      const subOpts = Object.keys(d.subcats).filter(k => !["transfer", "cc_payment", "debt_pay"].includes(k)).map(k => `<option value="${k}" ${k === "salary_income" ? "selected" : ""}>${d.subcats[k]}</option>`).join("");
+      const accOpts = state.accounts.map(a => `<option value="${esc(a.name)}">${esc(translateLabel("acc", a.name))}</option>`).join("");
+      openModal(`<div class="title"><span>${d.addTitle}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="grid-2" style="margin-bottom:10px;"><button type="button" class="tab-pill ${mode === "manual" ? "active" : ""}" onclick="openQuickAddModal('manual')">${d.tabManual}</button><button type="button" class="tab-pill ${mode === "text" ? "active" : ""}" onclick="openQuickAddModal('text')">${d.tabAi}</button></div>${mode === "text" ? `<div class="stack"><div class="field"><label>${d.aiLbl}</label><textarea id="ai-text" rows="3" placeholder='${esc(d.aiPh)}'></textarea></div><button type="button" class="btn-primary" onclick="parseText()">${d.aiSave}</button></div>` : `<div class="stack"><div class="field"><label>${d.descLbl}</label><input id="m-desc" placeholder="${esc(d.descPh)}" /></div><div class="field"><label>${d.amtLbl}</label><input id="m-amt" type="number" step="0.01" placeholder="${esc(d.amtPh)}" /></div><div class="grid-2"><div class="field"><label>${d.catLbl}</label><select id="m-cat">${catOpts}</select></div><div class="field"><label>${d.subcatLbl}</label><select id="m-subcat">${subOpts}</select></div></div><div class="field"><label>${d.accLbl}</label><select id="m-acc">${accOpts}</select></div><div class="grid-2"><div class="field"><label>${d.dateLbl}</label><input id="m-date" type="date" value="${nowDate()}" /></div><div class="field"><label>${d.timeLbl}</label><input id="m-time" type="time" value="${nowTime()}" /></div></div><button type="button" class="btn-primary" onclick="saveManual()">${d.save}</button></div>`}`);
+    }
+
+    function saveManual() {
+      const amount = parseFloat(document.getElementById("m-amt").value);
+      if (!amount || amount <= 0) { toast(t().badAmt); return; }
+      const desc = document.getElementById("m-desc").value.trim() || t().subcats[document.getElementById("m-subcat").value] || "Transaction";
+      addTx({ desc, amount, cat: document.getElementById("m-cat").value, subKey: document.getElementById("m-subcat").value, acc: document.getElementById("m-acc").value, date: document.getElementById("m-date").value || nowDate(), time: document.getElementById("m-time").value || nowTime() });
+      closeModal();
+      toast(t().savedToast);
+    }
+
+    function parseText() {
+      const raw = (document.getElementById("ai-text")?.value || "").trim();
+      if (!raw) { toast(t().badAmt); return; }
+      let count = 0;
+      for (const part of raw.split(",").map(s => s.trim()).filter(Boolean)) {
+        const l = part.toLowerCase(), tm = part.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+        const nums = [...part.matchAll(/\b(\d+(?:[.,]\d{1,2})?)\b/g)].map(m => parseFloat(m[1].replace(",", ".")));
+        const amount = nums.length ? Math.max(...nums) : 0;
+        if (!amount || amount <= 0) continue;
+        let cat = "needs", subKey = "food_groceries";
+        if (/gaji|salary|bonus|komisen|elaun|dividen/.test(l)) { cat = "income"; subKey = "salary_income"; }
+        else if (/asb|tabung|simpan|save|emas|kwsp/.test(l)) { cat = "save"; subKey = "savings"; }
+        else if (/kopi|coffee|zus|boba|shopee|lazada|game/.test(l)) { cat = "wants"; subKey = "coffee_fun"; }
+        else if (/makan|lunch|dinner|sarapan|nasi|food/.test(l)) { cat = "needs"; subKey = "food_groceries"; }
+        else if (/sewa|rent|bil|tnb|air|wifi|minyak|petrol|tol/.test(l)) { cat = "needs"; subKey = "home_bills"; }
+        let acc = state.accounts[0]?.name || "Tunai";
+        for (const a of state.accounts) if (l.includes(a.name.toLowerCase())) acc = a.name;
+        const desc = part.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g, "").replace(/\b\d+(?:[.,]\d{1,2})?\b/g, "").trim() || t().subcats[subKey];
+        addTx({ desc, amount, cat, subKey, acc, date: nowDate(), time: tm ? tm[0] : nowTime() });
+        count++;
+      }
+      if (count) { closeModal(); toast(`${count} ${t().savedToast}`); } else toast(t().badAmt);
+    }
+
+    function openAccModal(id) {
+      const d = t(), a = id ? state.accounts.find(x => x.id === id) : { name: "", type: "Bank", balance: "", creditLimit: "", used: "" };
+      openModal(`<div class="title"><span>${id ? d.edit : d.add} ${d.nav.accounts}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="stack"><div class="field"><label>${d.accNameLbl}</label><input id="a-name" placeholder="${esc(d.accNamePh)}" value="${esc(a.name)}" /></div><div class="field"><label>${d.accTypeLbl}</label><select id="a-type" onchange="toggleCcFields()">${Object.keys(d.accTypes).map(k => `<option value="${k}" ${a.type === k ? "selected" : ""}>${d.accTypes[k]}</option>`).join("")}</select></div><div class="field" id="a-bal-wrap"><label>${d.accBalLbl}</label><input id="a-bal" type="number" step="0.01" placeholder="${esc(d.accBalPh)}" value="${a.balance === "" ? "" : a.balance}" /></div><div class="grid-2 hidden" id="a-cc-wrap"><div class="field"><label>${d.accLimLbl}</label><input id="a-lim" type="number" step="0.01" placeholder="${esc(d.accLimPh)}" value="${a.creditLimit || ""}" /></div><div class="field"><label>${d.accUsedLbl}</label><input id="a-used" type="number" step="0.01" placeholder="${esc(d.accUsedPh)}" value="${a.used || ""}" /></div></div><button type="button" class="btn-primary" onclick="saveAcc(${id || 0})">${d.save}</button></div>`);
+      toggleCcFields();
+    }
+
+    function toggleCcFields() {
+      const isCc = document.getElementById("a-type")?.value === "CreditCard";
+      document.getElementById("a-bal-wrap")?.classList.toggle("hidden", isCc);
+      document.getElementById("a-cc-wrap")?.classList.toggle("hidden", !isCc);
+    }
+
+    function saveAcc(id) {
+      const name = document.getElementById("a-name").value.trim(); if (!name) return;
+      const type = document.getElementById("a-type").value;
+      const creditLimit = parseFloat(document.getElementById("a-lim").value) || 0;
+      const used = parseFloat(document.getElementById("a-used").value) || 0;
+      const balance = type === "CreditCard" ? Math.max(0, creditLimit - used) : (parseFloat(document.getElementById("a-bal").value) || 0);
+      if (id) { const a = state.accounts.find(x => x.id === id); if (a) Object.assign(a, { name, type, balance, creditLimit, used }); }
+      else state.accounts.push({ id: Date.now(), name, type, balance, creditLimit, used });
+      closeModal(); save(); toast(t().savedToast);
+    }
+
+    function delAcc(id) { state.accounts = state.accounts.filter(a => a.id !== id); save(); toast(t().deletedToast); }
+
+    function openTransferModal() {
+      const d = t(); if (state.accounts.length < 2) { toast(d.badAmt); return; }
+      const opts = state.accounts.map(a => `<option value="${a.id}">${esc(translateLabel("acc", a.name))}</option>`).join("");
+      openModal(`<div class="title"><span>${d.trTitle}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="stack"><div class="field"><label>${d.trFrom}</label><select id="tr-from">${opts}</select></div><div class="field"><label>${d.trTo}</label><select id="tr-to">${opts}</select></div><div class="field"><label>${d.trAmt}</label><input id="tr-amt" type="number" step="0.01" placeholder="100.00" /></div><button type="button" class="btn-yellow" onclick="doTransfer()">${d.save}</button></div>`);
+    }
+
+    function doTransfer() {
+      const f = state.accounts.find(a => a.id === Number(document.getElementById("tr-from").value));
+      const to = state.accounts.find(a => a.id === Number(document.getElementById("tr-to").value));
+      const amt = parseFloat(document.getElementById("tr-amt").value);
+      if (!f || !to || f.id === to.id || !amt || amt <= 0) { toast(t().badAmt); return; }
+      f.balance = Number(f.balance || 0) - amt;
+      if (to.type === "CreditCard") {
+        to.used = Math.max(0, Number(to.used || 0) - amt);
+        to.balance = Math.max(0, Number(to.creditLimit || 0) - Number(to.used || 0));
+      } else {
+        to.balance = Number(to.balance || 0) + amt;
+      }
+      state.tx.unshift({ id: Date.now(), desc: `${f.name} → ${to.name}`, amount: amt, cat: "needs", subKey: to.type === "CreditCard" ? "cc_payment" : "transfer", acc: f.name, date: nowDate(), time: nowTime() });
+      closeModal(); save(); toast(t().savedToast);
+    }
+
+    function openGoalModal(id) {
+      const d = t(), g = id ? state.goals.find(x => x.id === id) : { name: "", typeIdx: 0, account: "", target: "", saved: "" };
+      const accOpts = `<option value="">${d.noAcc}</option>` + state.accounts.map(a => `<option value="${esc(a.name)}" ${g.account === a.name ? "selected" : ""}>${esc(translateLabel("acc", a.name))}</option>`).join("");
+      openModal(`<div class="title"><span>${d.goalsTitle}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="stack"><div class="field"><label>${d.goalNameLbl}</label><input id="g-name" placeholder="${esc(d.goalNamePh)}" value="${esc(g.name)}" /></div><div class="field"><label>${d.goalTypeLbl}</label><select id="g-type">${d.goalTypes.map((lbl, i) => `<option value="${i}" ${(g.typeIdx || 0) === i ? "selected" : ""}>${lbl}</option>`).join("")}</select></div><div class="field"><label>${d.goalAccLbl}</label><select id="g-acc">${accOpts}</select></div><div class="grid-2"><div class="field"><label>${d.goalTargetLbl}</label><input id="g-target" type="number" step="0.01" placeholder="10000" value="${g.target}" /></div><div class="field"><label>${d.goalSavedLbl}</label><input id="g-saved" type="number" step="0.01" placeholder="0" value="${g.saved}" /></div></div><button type="button" class="btn-primary" onclick="saveGoal(${id || 0})">${d.save}</button></div>`);
+    }
+
+    function saveGoal(id) {
+      const name = document.getElementById("g-name").value.trim(); if (!name) return;
+      const data = { name, typeIdx: Number(document.getElementById("g-type").value), account: document.getElementById("g-acc").value, target: parseFloat(document.getElementById("g-target").value) || 1, saved: parseFloat(document.getElementById("g-saved").value) || 0 };
+      if (id) { const g = state.goals.find(x => x.id === id); if (g) Object.assign(g, data); }
+      else state.goals.push({ id: Date.now(), ...data });
+      closeModal(); save(); toast(t().savedToast);
+    }
+
+    function delGoal(id) { state.goals = state.goals.filter(g => g.id !== id); save(); toast(t().deletedToast); }
+
+    function topUpGoal(id) {
+      const g = state.goals.find(x => x.id === id); if (!g) return;
+      const d = t(), accOpts = state.accounts.map(a => `<option value="${esc(a.name)}" ${g.account === a.name ? "selected" : ""}>${esc(translateLabel("acc", a.name))}</option>`).join("");
+      openModal(`<div class="title"><span>${d.topUp}: ${esc(translateLabel("desc", g.name))}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="stack"><div class="field"><label>${d.amtLbl}</label><input id="tu-amt" type="number" step="0.01" placeholder="200" /></div><div class="field"><label>${d.accLbl}</label><select id="tu-acc">${accOpts}</select></div><button type="button" class="btn-primary" onclick="doTopUp(${id})">${d.save}</button></div>`);
+    }
+
+    function doTopUp(id) {
+      const g = state.goals.find(x => x.id === id), amt = parseFloat(document.getElementById("tu-amt").value);
+      if (!g || !amt || amt <= 0) { toast(t().badAmt); return; }
+      g.saved = Number(g.saved || 0) + amt;
+      addTx({ desc: g.name, amount: amt, cat: "save", subKey: "savings", acc: document.getElementById("tu-acc").value, date: nowDate(), time: nowTime() });
+      closeModal(); toast(t().savedToast);
+    }
+
+    function openDebtModal(id) {
+      const d = t(), x = id ? state.debts.find(i => i.id === id) : { name: "", dir: "owe", typeIdx: 0, principal: "", amount: "", monthly: "", dueDay: 1, account: "" };
+      const accOpts = `<option value="">${d.noAcc}</option>` + state.accounts.map(a => `<option value="${esc(a.name)}" ${x.account === a.name ? "selected" : ""}>${esc(translateLabel("acc", a.name))}</option>`).join("");
+      openModal(`<div class="title"><span>${d.debtsTitle}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="stack"><div class="field"><label>${d.debtNameLbl}</label><input id="d-name" placeholder="${esc(d.debtNamePh)}" value="${esc(x.name)}" /></div><div class="grid-2"><div class="field"><label>${d.debtDirLbl}</label><select id="d-dir"><option value="owe" ${x.dir === "owe" ? "selected" : ""}>${d.debtIowe}</option><option value="owed" ${x.dir === "owed" ? "selected" : ""}>${d.debtOwed}</option></select></div><div class="field"><label>${d.debtTypeLbl}</label><select id="d-type">${d.debtTypes.map((lbl, i) => `<option value="${i}" ${(x.typeIdx || 0) === i ? "selected" : ""}>${lbl}</option>`).join("")}</select></div></div><div class="grid-2"><div class="field"><label>${d.debtPrinLbl}</label><input id="d-prin" type="number" step="0.01" placeholder="50000" value="${x.principal}" /></div><div class="field"><label>${d.debtRemLbl}</label><input id="d-rem" type="number" step="0.01" placeholder="42000" value="${x.amount}" /></div></div><div class="grid-2"><div class="field"><label>${d.debtMonLbl}</label><input id="d-mon" type="number" step="0.01" placeholder="750" value="${x.monthly}" /></div><div class="field"><label>${d.debtDueLbl}</label><input id="d-due" type="number" min="1" max="31" value="${x.dueDay || 1}" /></div></div><div class="field"><label>${d.debtAccLbl}</label><select id="d-acc">${accOpts}</select></div><button type="button" class="btn-yellow" onclick="saveDebt(${id || 0})">${d.save}</button></div>`);
+    }
+
+    function saveDebt(id) {
+      const name = document.getElementById("d-name").value.trim(); if (!name) return;
+      const data = { name, dir: document.getElementById("d-dir").value, typeIdx: Number(document.getElementById("d-type").value), principal: parseFloat(document.getElementById("d-prin").value) || 0, amount: parseFloat(document.getElementById("d-rem").value) || 0, monthly: parseFloat(document.getElementById("d-mon").value) || 0, dueDay: Number(document.getElementById("d-due").value) || 1, account: document.getElementById("d-acc").value };
+      if (id) { const x = state.debts.find(i => i.id === id); if (x) Object.assign(x, data); }
+      else state.debts.unshift({ id: Date.now(), ...data });
+      closeModal(); save(); toast(t().savedToast);
+    }
+
+    function delDebt(id) { state.debts = state.debts.filter(x => x.id !== id); save(); toast(t().deletedToast); }
+
+    function openPayDebt(id) {
+      const x = state.debts.find(i => i.id === id); if (!x) return;
+      const d = t(), accOpts = state.accounts.map(a => `<option value="${esc(a.name)}" ${x.account === a.name ? "selected" : ""}>${esc(translateLabel("acc", a.name))}</option>`).join("");
+      openModal(`<div class="title"><span>${d.payDebtTitle}: ${esc(translateLabel("desc", x.name))}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="stack"><div class="field"><label>${d.payDebtAmt}</label><input id="pd-amt" type="number" step="0.01" value="${x.monthly || ""}" placeholder="100" /></div><div class="field"><label>${d.payDebtAcc}</label><select id="pd-acc">${accOpts}</select></div><button type="button" class="btn-yellow" onclick="doPayDebt(${id})">${d.save}</button></div>`);
+    }
+
+    function doPayDebt(id) {
+      const x = state.debts.find(i => i.id === id), amt = parseFloat(document.getElementById("pd-amt").value);
+      if (!x || !amt || amt <= 0) { toast(t().badAmt); return; }
+      x.amount = Math.max(0, Number(x.amount || 0) - amt);
+      addTx({ desc: x.name, amount: amt, cat: x.dir === "owed" ? "income" : "needs", subKey: "debt_pay", acc: document.getElementById("pd-acc").value, date: nowDate(), time: nowTime() });
+      closeModal(); toast(t().savedToast);
+    }
+
+    function openBillsModal() {
+      const d = t(), accOpts = state.accounts.map(a => `<option value="${esc(a.name)}">${esc(translateLabel("acc", a.name))}</option>`).join("");
+      const rows = (state.bills || []).map(b => `<div class="item-card"><div class="item-top"><strong>${esc(translateLabel("desc", b.name))}</strong><strong>${fmt(b.amount)}</strong></div><div class="item-meta"><span>${esc(translateLabel("billType", b.type, b.typeIdx))} • ${b.due}hb • ${esc(translateLabel("acc", b.account || ""))}</span><div class="item-actions"><button type="button" class="btn-soft btn-sm" onclick="payBill(${b.id})">${d.billPayNow}</button><button type="button" class="btn-danger btn-sm" onclick="delBill(${b.id})">${d.del}</button></div></div></div>`).join("");
+      openModal(`<div class="title"><span>${d.menuBills}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="stack" style="margin-bottom:10px;"><div class="field"><label>${d.billNameLbl}</label><input id="b-name" placeholder="TNB / Sewa / WiFi" /></div><div class="grid-2"><div class="field"><label>${d.billTypeLbl}</label><select id="b-type">${d.billTypes.map((lbl, i) => `<option value="${i}">${lbl}</option>`).join("")}</select></div><div class="field"><label>${d.billAccLbl}</label><select id="b-acc">${accOpts}</select></div></div><div class="grid-2"><div class="field"><label>${d.billAmtLbl}</label><input id="b-amt" type="number" step="0.01" placeholder="120" /></div><div class="field"><label>${d.billDueLbl}</label><input id="b-due" type="number" min="1" max="31" value="1" /></div></div><label class="check-row"><input id="b-auto" type="checkbox" checked /><span>${d.billAutoLbl}</span></label><button type="button" class="btn-primary" onclick="addBill()">${d.add}</button></div>${rows || `<div class="muted">${d.billEmpty}</div>`}`);
+    }
+
+    function addBill() {
+      const name = document.getElementById("b-name").value.trim(); if (!name) return;
+      const typeIdx = Number(document.getElementById("b-type").value);
+      state.bills.push({ id: Date.now(), name, typeIdx, type: t().billTypes[typeIdx], account: document.getElementById("b-acc").value, amount: parseFloat(document.getElementById("b-amt").value) || 0, due: Number(document.getElementById("b-due").value) || 1, autoDeduct: !!document.getElementById("b-auto").checked });
+      save(); openBillsModal();
+    }
+
+    function delBill(id) {
+      state.bills = state.bills.filter(b => b.id !== id);
+      save(); openBillsModal(); toast(t().deletedToast);
+    }
+
+    function payBill(id) {
+      const b = state.bills.find(x => x.id === id); if (!b) return;
+      if (b.autoDeduct !== false) addTx({ desc: b.name, amount: b.amount, cat: "needs", subKey: "home_bills", acc: b.account || state.accounts[0]?.name || "Tunai", date: nowDate(), time: nowTime() });
+      toast(t().savedToast);
+    }
+
+    function openSecurityModal() {
+      const d = t(), a = getAuth() || {};
+      const durOpts = Object.keys(d.secDurs).map(k => `<option value="${k}" ${String(a.sessionMin ?? 10080) === k ? "selected" : ""}>${d.secDurs[k]}</option>`).join("");
+      openModal(`<div class="title"><span>${d.secTitle}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="stack"><div class="field"><label>${d.secDurLbl}</label><select id="sec-dur" onchange="saveSessionDur(this.value)">${durOpts}</select></div><div class="kpi-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong style="font-size:0.84rem;">${d.secBioLbl}</strong><button type="button" class="${a.bioEnabled ? "btn-danger" : "btn-primary"} btn-sm" onclick="toggleBio()">${a.bioEnabled ? d.secBioOff : d.secBioOn}</button></div><div class="note-box">Device ID: ${esc(getDeviceId())}</div></div>`);
+    }
+
+    function saveSessionDur(val) {
+      const a = getAuth() || {}; a.sessionMin = Number(val); a.ts = Date.now();
+      localStorage.setItem(AUTH_KEY, JSON.stringify(a)); toast(t().savedToast);
+    }
+
+    async function toggleBio() {
+      const d = t(), a = getAuth() || {};
+      if (a.bioEnabled) { a.bioEnabled = false; delete a.credId; localStorage.setItem(AUTH_KEY, JSON.stringify(a)); toast(d.secBioOffOk); openSecurityModal(); return; }
+      if (!window.PublicKeyCredential || !navigator.credentials) { toast(d.secBioFallback); return; }
+      try {
+        const challenge = new Uint8Array(16); crypto.getRandomValues(challenge);
+        const userId = new Uint8Array(16); crypto.getRandomValues(userId);
+        const cred = await navigator.credentials.create({ publicKey: { challenge, rp: { name: "BijakRM" }, user: { id: userId, name: a.email || "user@bijakrm.my", displayName: a.email || "BijakRM User" }, pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 30000 } });
+        if (!cred || !cred.rawId) { toast(d.secBioFallback); return; }
+        a.bioEnabled = true; a.credId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        localStorage.setItem(AUTH_KEY, JSON.stringify(a)); toast(d.secBioOk); openSecurityModal();
+      } catch { toast(t().secBioFallback); }
+    }
+
+    function openSyncModal() {
+      const d = t(), mode = getSyncMode(), url = getSyncUrl();
+      openModal(`<div class="title"><span>${d.syncTitle}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="stack"><div class="field"><label>${d.syncModeLbl}</label><select id="sy-mode" onchange="onSyncModeChange(this.value)"><option value="local" ${mode === "local" ? "selected" : ""}>${d.syncModeLocal}</option><option value="cloud" ${mode === "cloud" ? "selected" : ""}>${d.syncModeCloud}</option></select></div><div id="sy-local-box" class="stack ${mode === "local" ? "" : "hidden"}"><div class="note-box">${d.syncLocalNote}</div><div class="grid-2"><button type="button" class="btn-primary" style="white-space:normal;" onclick="exportBackup()">${d.menuExport}</button><label class="btn-soft" style="text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:12px;font-weight:700;">${d.menuImport}<input type="file" accept=".json" class="hidden" onchange="importBackup(event)" /></label></div></div><div id="sy-cloud-box" class="stack ${mode === "cloud" ? "" : "hidden"}"><div class="field"><label>${d.syncUrlLbl}</label><input id="sy-url" type="url" placeholder="${esc(d.syncUrlPh)}" value="${esc(url)}" /></div><div class="grid-3"><button type="button" class="btn-yellow" style="padding:10px 6px;font-size:0.8rem;" onclick="saveSyncCfg()">${d.syncSaveUrl}</button><button type="button" class="btn-primary" style="padding:10px 6px;font-size:0.8rem;" onclick="pushCloud()">${d.syncPush}</button><button type="button" class="btn-soft" style="padding:10px 6px;font-size:0.8rem;" onclick="pullCloud()">${d.syncPull}</button></div></div></div>`);
+    }
+
+    function onSyncModeChange(val) {
+      const mode = val === "cloud" ? "cloud" : "local";
+      localStorage.setItem(SYNC_MODE_KEY, mode);
+      document.getElementById("sy-local-box")?.classList.toggle("hidden", mode !== "local");
+      document.getElementById("sy-cloud-box")?.classList.toggle("hidden", mode !== "cloud");
+    }
+
+    function saveSyncCfg() {
+      const url = (document.getElementById("sy-url")?.value || "").trim();
+      localStorage.setItem(SYNC_URL_KEY, url);
+      localStorage.setItem(SYNC_MODE_KEY, document.getElementById("sy-mode")?.value === "cloud" ? "cloud" : "local");
+      toast(t().savedToast);
+    }
+
+    function pushCloud() {
+      saveSyncCfg(); const url = getSyncUrl(); if (!url) { toast(t().syncNoUrl); return; }
+      fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "push", email: getAuth()?.email || "default", licenseKey: localStorage.getItem(LICENSE_KEY) || "", deviceId: getDeviceId(), updatedAt: new Date().toISOString(), state }) })
+        .then(() => toast(t().savedToast)).catch(() => toast("Network error"));
+    }
+
+    function pullCloud() {
+      saveSyncCfg(); const url = getSyncUrl(); if (!url) { toast(t().syncNoUrl); return; }
+      const email = encodeURIComponent(getAuth()?.email || "default"), lic = encodeURIComponent(localStorage.getItem(LICENSE_KEY) || ""), dev = encodeURIComponent(getDeviceId());
+      fetch(`${url}${url.includes("?") ? "&" : "?"}action=pull&email=${email}&licenseKey=${lic}&deviceId=${dev}`)
+        .then(r => r.json()).then(res => {
+          const inc = res.state || res;
+          if (res && res.ok === false) { toast(res.message || "Error"); return; }
+          if (inc && Array.isArray(inc.tx)) { state = Object.assign(emptyState(), inc); save(); closeModal(); toast(t().savedToast); }
+        }).catch(() => toast("CORS / Network error"));
+    }
+
+    function openCalcHub(tab = "normal") {
+      const d = t(), ct = d.calcTabs, tabs = [["normal", ct.normal], ["loan", ct.loan], ["savings", ct.savings], ["dsr", ct.dsr], ["tax", ct.tax], ["zakat", ct.zakat]];
+      const nav = `<div class="tab-row">${tabs.map(([k, l]) => `<button type="button" class="tab-pill ${tab === k ? "active" : ""}" onclick="openCalcHub('${k}')">${l}</button>`).join("")}</div>`;
+      let body = "";
+      if (tab === "normal") body = `<div class="stack"><div class="field"><label>${d.calcExpr}</label><input id="cn-expr" placeholder="Cth: (1200 + 350) * 12" /></div><button type="button" class="btn-yellow" onclick="calcNormal()">${d.calcBtn}</button><div id="cn-out" class="note-box">-</div></div>`;
+      else if (tab === "loan") body = `<div class="stack"><div class="field"><label>${d.calcLoanAmt}</label><input id="cl-amt" type="number" value="100000" /></div><div class="grid-2"><div class="field"><label>${d.calcRate}</label><input id="cl-rate" type="number" step="0.1" value="4.5" /></div><div class="field"><label>${d.calcTenure}</label><input id="cl-yr" type="number" value="9" /></div></div><button type="button" class="btn-yellow" onclick="calcLoan()">${d.calcBtn}</button><div id="cl-out" class="note-box">-</div></div>`;
+      else if (tab === "savings") body = `<div class="stack"><div class="field"><label>${d.calcMonDep}</label><input id="cs-mon" type="number" value="500" /></div><div class="grid-2"><div class="field"><label>${d.calcRetRate}</label><input id="cs-rate" type="number" step="0.1" value="5" /></div><div class="field"><label>${d.calcTenure}</label><input id="cs-yr" type="number" value="10" /></div></div><button type="button" class="btn-yellow" onclick="calcSavings()">${d.calcBtn}</button><div id="cs-out" class="note-box">-</div></div>`;
+      else if (tab === "dsr") body = `<div class="stack"><div class="field"><label>${d.calcNetInc}</label><input id="cd-inc" type="number" value="4500" /></div><div class="field"><label>${d.calcCommit}</label><input id="cd-debt" type="number" value="1500" /></div><button type="button" class="btn-yellow" onclick="calcDsr()">${d.calcBtn}</button><div id="cd-out" class="note-box">DSR &lt; 60%</div></div>`;
+      else if (tab === "tax") body = `<div class="stack"><div class="field"><label>${d.calcAnnInc}</label><input id="ct-inc" type="number" value="60000" /></div><div class="field"><label>${d.calcRelief}</label><input id="ct-rel" type="number" value="15000" /></div><button type="button" class="btn-yellow" onclick="calcTax()">${d.calcEstTax}</button><div id="ct-out" class="note-box">Malaysia Income Tax</div><a class="link-btn" href="https://mytax.hasil.gov.my/" target="_blank" rel="noopener">MyTax LHDN (e-Filing) <span>↗</span></a><a class="link-btn" href="https://www.hasil.gov.my/individu/kitaran-cukai-individu/lapor-pendapatan/kadar-cukai/" target="_blank" rel="noopener">LHDN Tax Rates <span>↗</span></a></div>`;
+      else if (tab === "zakat") body = `<div class="stack"><div class="field"><label>${d.calcGrossMo}</label><input id="cz-inc" type="number" value="4500" /></div><div class="field"><label>${d.calcDed}</label><input id="cz-ded" type="number" value="1200" /></div><button type="button" class="btn-yellow" onclick="calcZakat()">${d.calcZakatBtn}</button><div id="cz-out" class="note-box">-</div><div class="field"><label>${d.zakatStateLbl}</label><select id="zk-sel" onchange="document.getElementById('zk-link').href=this.value">${ZAKAT_AGENCIES.map(z => `<option value="${z.url}">${esc(z.name)}</option>`).join("")}</select></div><a id="zk-link" class="link-btn" href="${ZAKAT_AGENCIES[0].url}" target="_blank" rel="noopener">${d.zakatOpen} <span>↗</span></a></div>`;
+      openModal(`<div class="title"><span>${d.calcTitle}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div>${nav}${body}`);
+    }
+
+    function calcNormal() { try { const e = document.getElementById("cn-expr").value.replace(/[^0-9+\-*/().\s]/g, ""); document.getElementById("cn-out").textContent = "= " + Function("return (" + e + ")")(); } catch { document.getElementById("cn-out").textContent = "Error"; } }
+    function calcLoan() { const P = +document.getElementById("cl-amt").value || 0, r = (+document.getElementById("cl-rate").value || 0) / 100 / 12, n = (+document.getElementById("cl-yr").value || 1) * 12, m = r > 0 ? P * r / (1 - Math.pow(1 + r, -n)) : P / n; document.getElementById("cl-out").textContent = `${fmt(m)} / month\nTotal: ${fmt(m * n)}`; }
+    function calcSavings() { const p = +document.getElementById("cs-mon").value || 0, r = (+document.getElementById("cs-rate").value || 0) / 100 / 12, n = (+document.getElementById("cs-yr").value || 1) * 12, fv = r > 0 ? p * ((Math.pow(1 + r, n) - 1) / r) : p * n; document.getElementById("cs-out").textContent = `${fmt(fv)}\nProfit: ${fmt(fv - p * n)}`; }
+    function calcDsr() { const i = +document.getElementById("cd-inc").value || 0, d = +document.getElementById("cd-debt").value || 0; if (i > 0) document.getElementById("cd-out").textContent = `DSR: ${((d / i) * 100).toFixed(1)}%`; }
+    function calcTax() {
+      const ci = Math.max(0, (+document.getElementById("ct-inc").value || 0) - (+document.getElementById("ct-rel").value || 0));
+      const bands = [[5000, 0], [20000, 0.01], [35000, 0.03], [50000, 0.06], [70000, 0.11], [100000, 0.19], [400000, 0.25], [600000, 0.26], [2000000, 0.28], [Infinity, 0.30]];
+      let tax = 0, prev = 0; for (const [cap, rate] of bands) { if (ci <= prev) break; tax += (Math.min(ci, cap) - prev) * rate; prev = cap; }
+      document.getElementById("ct-out").textContent = `Taxable: ${fmt(ci)}\nTax/yr: ${fmt(tax)}\nMonthly est.: ${fmt(tax / 12)}`;
+    }
+    function calcZakat() { const n = Math.max(0, (+document.getElementById("cz-inc").value || 0) - (+document.getElementById("cz-ded").value || 0)); document.getElementById("cz-out").textContent = `${fmt(n * 0.025)} / month\n${fmt(n * 0.025 * 12)} / year`; }
+
+    function openMenu() {
+      const d = t(), isCloud = getSyncMode() === "cloud";
+      openModal(`<div class="title"><span>${d.menuTitle}</span><div style="display:flex;align-items:center;gap:6px;"><span class="mode-badge ${isCloud ? "cloud" : ""}">${isCloud ? d.syncBadgeCloud : d.syncBadgeLocal}</span><button type="button" class="btn-ghost btn-sm" onclick="closeModal()">✕</button></div></div><div class="stack"><button type="button" class="btn-soft" onclick="closeModal();openBillsModal()">${d.menuBills}</button><button type="button" class="btn-soft" onclick="closeModal();openCalcHub('normal')">${d.menuCalc}</button><button type="button" class="btn-soft" onclick="closeModal();openSecurityModal()">${d.menuSec}</button><button type="button" class="btn-soft" onclick="closeModal();openSyncModal()">${d.menuSync}</button><button type="button" class="btn-ghost" onclick="exportBackup()">${d.menuExport}</button><label class="btn-ghost" style="text-align:center;cursor:pointer;">${d.menuImport}<input type="file" accept=".json" class="hidden" onchange="importBackup(event)" /></label><button type="button" class="btn-danger" onclick="logout()">${d.menuLogout}</button></div>`);
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = `bijakrm-backup-${nowDate()}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function importBackup(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const p = JSON.parse(ev.target.result);
+          if (p && (Array.isArray(p.tx) || Array.isArray(p.accounts))) {
+            state = Object.assign(emptyState(), p);
+            closeModal(); save(); toast(t().savedToast);
+          }
+        } catch { toast("Fail JSON tidak sah."); }
+      };
+      r.readAsText(f); e.target.value = "";
+    }
+
+    function renderCharts(list, inc, exp, sav) {
+      const d = t();
+      const need = list.filter(x => x.cat === "needs").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const want = list.filter(x => x.cat === "wants").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totAlloc = need + want + sav, r = 44, c = 2 * Math.PI * r;
+      const segsAlloc = [[need, "#2563EB"], [want, "#E11D48"], [sav, "#0EA5E9"]];
+      let off = 0;
+      const allocSvg = totAlloc > 0 ? segsAlloc.map(([v, col]) => { const dash = (v / totAlloc) * c, s = `<circle cx="65" cy="65" r="${r}" fill="none" stroke="${col}" stroke-width="20" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 65 65)"/>`; off += dash; return s; }).join("") : `<circle cx="65" cy="65" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="20"/>`;
+      const pctN = inc > 0 ? Math.round(need / inc * 100) : 0, pctW = inc > 0 ? Math.round(want / inc * 100) : 0, pctS = inc > 0 ? Math.round(sav / inc * 100) : 0;
+      document.getElementById("chart-alloc").innerHTML = `<svg width="130" height="130" viewBox="0 0 130 130">${allocSvg}<text x="65" y="69" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">${inc > 0 ? Math.round((need + want + sav) / inc * 100) : 0}%</text></svg><div class="grid-3" style="margin-top:8px;text-align:center;font-size:0.74rem;"><div><strong style="color:#2563EB;">${d.cats.needs}</strong><div>${pctN}% (${d.targetLbl} 50%)</div></div><div><strong style="color:#E11D48;">${d.cats.wants}</strong><div>${pctW}% (${d.targetLbl} 30%)</div></div><div><strong style="color:#0EA5E9;">${d.cats.save}</strong><div>${pctS}% (${d.targetLbl} 20%)</div></div></div>`;
+
+      const expList = list.filter(x => x.cat === "needs" || x.cat === "wants"), bySub = {};
+      expList.forEach(x => { const k = translateLabel("subcat", x.subKey || x.subcat || x.cat); bySub[k] = (bySub[k] || 0) + Number(x.amount || 0); });
+      const entries = Object.entries(bySub).sort((a, b) => b[1] - a[1]), cols = ["#2563EB", "#0EA5E9", "#E11D48", "#F59E0B", "#6366F1", "#10B981"];
+      if (exp > 0) {
+        off = 0;
+        const catSvg = entries.map(([, v], i) => { const dash = (v / exp) * c, s = `<circle cx="65" cy="65" r="${r}" fill="none" stroke="${cols[i % cols.length]}" stroke-width="20" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 65 65)"/>`; off += dash; return s; }).join("");
+        const rows = entries.map(([k, v], i) => `<tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${cols[i % cols.length]};margin-right:6px;"></span>${esc(k)}</td><td>${fmt(v)}</td><td>${((v / exp) * 100).toFixed(1)}%</td></tr>`).join("");
+        document.getElementById("chart-cat").innerHTML = `<svg width="130" height="130" viewBox="0 0 130 130">${catSvg}<text x="65" y="69" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">${fmt(exp)}</text></svg><table class="chart-table"><thead><tr><th>${d.colCat}</th><th>${d.colAmt}</th><th>${d.colPct}</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else {
+        document.getElementById("chart-cat").innerHTML = `<div class="muted">${d.noExp}</div>`;
+      }
+
+      const byDay = {};
+      expList.forEach(x => { const dy = String(x.date || "").slice(8, 10); byDay[dy] = (byDay[dy] || 0) + Number(x.amount || 0); });
+      const days = Object.keys(byDay).sort();
+      if (days.length) {
+        const mx = Math.max(...Object.values(byDay), 1);
+        const pts = days.map((dy, i) => `${26 + (days.length === 1 ? 125 : (i / (days.length - 1)) * 250)},${102 - (byDay[dy] / mx) * 80}`).join(" ");
+        document.getElementById("chart-daily").innerHTML = `<svg width="300" height="122" viewBox="0 0 300 122"><polyline fill="none" stroke="#2563EB" stroke-width="2.5" points="${pts}"/>${days.map((dy, i) => { const x = 26 + (days.length === 1 ? 125 : (i / (days.length - 1)) * 250), y = 102 - (byDay[dy] / mx) * 80; return `<circle cx="${x}" cy="${y}" r="4.5" fill="#1E40AF" style="cursor:pointer" onclick="setText('daily-tip','${dy}: ${fmt(byDay[dy])}')"/><text x="${x}" y="118" text-anchor="middle" font-size="9" fill="#64748B">${dy}</text>`; }).join("")}</svg>`;
+        setText("daily-tip", d.tapPoint);
+      } else {
+        document.getElementById("chart-daily").innerHTML = `<div class="muted">${d.noExp}</div>`;
+        setText("daily-tip", "");
+      }
+
+      const byM = {};
+      state.tx.forEach(x => {
+        const ym = String(x.date || "").slice(0, 7); if (!ym) return;
+        if (!byM[ym]) byM[ym] = { i: 0, e: 0 };
+        if (x.cat === "income") byM[ym].i += Number(x.amount || 0);
+        if (x.cat === "needs" || x.cat === "wants") byM[ym].e += Number(x.amount || 0);
+      });
+      const ms = Object.keys(byM).sort().slice(-4);
+      if (ms.length) {
+        const mx = Math.max(...ms.map(k => Math.max(byM[k].i, byM[k].e)), 1);
+        document.getElementById("chart-trend").innerHTML = `<svg width="300" height="120" viewBox="0 0 300 120">${ms.map((k, idx) => { const x = 32 + idx * 66, hi = (byM[k].i / mx) * 80, he = (byM[k].e / mx) * 80; return `<rect x="${x}" y="${98 - hi}" width="18" height="${hi}" rx="3" fill="#2563EB"/><rect x="${x + 22}" y="${98 - he}" width="18" height="${he}" rx="3" fill="#E11D48"/><text x="${x + 20}" y="114" text-anchor="middle" font-size="9" fill="#64748B">${k.slice(5)}</text>`; }).join("")}</svg>`;
+      } else {
+        document.getElementById("chart-trend").innerHTML = `<div class="muted">${d.noTrend}</div>`;
+      }
+    }
+
+    function render() {
+      const d = t(), m = document.getElementById("month-sel")?.value || "all";
+      const list = m === "all" ? state.tx : state.tx.filter(x => String(x.date || "").startsWith(m));
+      const inc = list.filter(x => x.cat === "income").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const exp = list.filter(x => x.cat === "needs" || x.cat === "wants").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const sav = list.filter(x => x.cat === "save").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalAssets = state.accounts.filter(a => a.type !== "CreditCard").reduce((a, b) => a + Number(b.balance || 0), 0);
+      const physCash = state.accounts.filter(a => a.type === "Tunai").reduce((a, b) => a + Number(b.balance || 0), 0);
+      const ccUsed = state.accounts.filter(a => a.type === "CreditCard").reduce((a, b) => a + Number(b.used || 0), 0);
+      const ccAvail = state.accounts.filter(a => a.type === "CreditCard").reduce((a, b) => a + Math.max(0, Number(b.creditLimit || 0) - Number(b.used || 0)), 0);
+      const debtOnly = state.debts.filter(x => (x.dir || (x.type === "Hutang" ? "owe" : "owed")) === "owe").reduce((a, b) => a + Number(b.amount || 0), 0) + ccUsed;
+      const score = inc > 0 ? Math.min(100, Math.max(0, Math.round((sav / inc) * 50 + (exp <= inc ? 50 : 20)))) : (totalAssets > 0 ? 50 : 0);
+
+      if (m === "all") {
+        setText("lbl-hero-net", d.heroAvailAll);
+        setText("val-net", fmt(totalAssets));
+        document.getElementById("hero-net-sub").classList.add("hidden");
+      } else {
+        setText("lbl-hero-net", d.heroNetMonth(m));
+        setText("val-net", fmt(inc - exp));
+        const sub = document.getElementById("hero-net-sub");
+        sub.textContent = d.heroAvailSub(fmt(totalAssets));
+        sub.classList.remove("hidden");
+      }
+
+      setText("hero-score", d.score(score));
+      document.getElementById("hero-bar-fill").style.width = `${score}%`;
+      setText("hero-assets", fmt(totalAssets));
+      setText("hero-debt", fmt(debtOnly));
+      setText("kpi-inc-val", fmt(inc));
+      setText("kpi-exp-val", fmt(exp));
+      setText("kpi-sav-val", fmt(sav));
+      setText("kpi-bal-val", fmt(inc - exp));
+      setText("kpi-cnt-val", String(list.length));
+      setText("kpi-rate-val", `${inc > 0 ? ((sav / inc) * 100).toFixed(1) : "0.0"}%`);
+      ["kpi-inc-cmp", "kpi-exp-cmp", "kpi-sav-cmp", "kpi-bal-cmp", "kpi-cnt-cmp"].forEach(id => setText(id, d.vsLast));
+      setText("kpi-rate-cmp", d.rateSub);
+
+      setText("sum-assets", fmt(totalAssets));
+      setText("sum-phys", fmt(physCash));
+      setText("sum-debt", fmt(debtOnly));
+      setText("sum-cc", fmt(ccAvail));
+      setText("sum-m-inflow", fmt(inc));
+      setText("sum-m-outflow", fmt(exp + sav));
+
+      renderCharts(list, inc, exp, sav);
+
+      const txRow = x => `<div class="item-card"><div class="item-top"><strong>${esc(translateLabel("desc", x.desc))}</strong><strong style="color:${x.cat === "income" ? "var(--accent-dark)" : x.cat === "save" ? "var(--sky)" : "var(--rose)"};">${x.cat === "income" ? "+" : "-"}${fmt(x.amount)}</strong></div><div class="item-meta"><span><span class="tag t-${x.cat === "income" ? "inc" : x.cat === "save" ? "save" : x.cat === "wants" ? "want" : "need"}">${d.cats[x.cat]}</span> ${esc(translateLabel("subcat", x.subKey || x.subcat || ""))} • ${esc(translateLabel("acc", x.acc))} • ${esc(x.date)} ${esc(x.time || "")}</span><div class="item-actions"><button type="button" class="btn-soft btn-sm" onclick="openEditTxModal('${esc(x.id)}')">${d.edit}</button><button type="button" class="btn-danger btn-sm" onclick="delTx('${esc(x.id)}')">${d.del}</button></div></div></div>`;
+
+      document.getElementById("recent-list").innerHTML = list.length ? list.slice(0, 5).map(txRow).join("") : `<div class="muted">${d.emptyTx}</div>`;
+
+      const fCat = document.getElementById("cat-filter")?.value || "all";
+      const q = (document.getElementById("rec-search")?.value || "").toLowerCase();
+      const filtered = list.filter(x => (fCat === "all" || x.cat === fCat) && (!q || `${x.desc} ${translateLabel("desc", x.desc)} ${x.acc} ${translateLabel("acc", x.acc)} ${translateLabel("subcat", x.subKey || x.subcat || "")}`.toLowerCase().includes(q)));
+      document.getElementById("all-list").innerHTML = filtered.length ? filtered.map(txRow).join("") : `<div class="muted">${d.emptyTx}</div>`;
+
+      document.getElementById("acc-list").innerHTML = state.accounts.map(a => {
+        const aIn = list.filter(x => x.acc === a.name && x.cat === "income").reduce((s, x) => s + Number(x.amount || 0), 0);
+        const aOut = list.filter(x => x.acc === a.name && x.cat !== "income").reduce((s, x) => s + Number(x.amount || 0), 0);
+        return `<div class="item-card"><div class="item-top"><div><strong>${esc(translateLabel("acc", a.name))}</strong> <span class="tag t-acc">${d.accTypes[a.type] || a.type}</span></div><strong>${a.type === "CreditCard" ? fmt(Math.max(0, (a.creditLimit || 0) - (a.used || 0))) : fmt(a.balance)}</strong></div><div class="item-meta"><span>+${fmt(aIn)} / -${fmt(aOut)}</span><div class="item-actions"><button type="button" class="btn-soft btn-sm" onclick="openAccModal(${a.id})">${d.edit}</button><button type="button" class="btn-danger btn-sm" onclick="delAcc(${a.id})">${d.del}</button></div></div></div>`;
+      }).join("");
+
+      const accF = document.getElementById("acc-tx-filter")?.value || "all";
+      const accTxList = accF === "all" ? list : list.filter(x => x.acc === accF);
+      document.getElementById("acc-tx-list").innerHTML = accTxList.length ? accTxList.slice(0, 15).map(txRow).join("") : `<div class="muted">${d.emptyTx}</div>`;
+
+      document.getElementById("goals-list").innerHTML = state.goals.length ? state.goals.map(g => {
+        const pct = Math.min(100, g.target > 0 ? (g.saved / g.target) * 100 : 0);
+        return `<div class="item-card"><div class="item-top"><div><strong>${esc(translateLabel("desc", g.name))}</strong> <span class="tag t-save">${esc(translateLabel("goalType", g.savingType, g.typeIdx))}</span>${g.account ? ` <span class="tag t-acc">${esc(translateLabel("acc", g.account))}</span>` : ""}</div><strong>${fmt(g.saved)} / ${fmt(g.target)}</strong></div><div class="track"><div class="fill" style="width:${pct}%;background:var(--accent);"></div></div><div class="item-actions"><button type="button" class="btn-primary btn-sm" onclick="topUpGoal(${g.id})">${d.topUp}</button><button type="button" class="btn-soft btn-sm" onclick="openGoalModal(${g.id})">${d.edit}</button><button type="button" class="btn-danger btn-sm" onclick="delGoal(${g.id})">${d.del}</button></div></div>`;
+      }).join("") : `<div class="muted">${d.emptyGoals}</div>`;
+
+      document.getElementById("debts-list").innerHTML = state.debts.length ? state.debts.map(x => {
+        const isOwe = (x.dir || (x.type === "Hutang" ? "owe" : "owed")) === "owe";
+        return `<div class="item-card"><div class="item-top"><div><strong>${esc(translateLabel("desc", x.name))}</strong> <span class="tag ${isOwe ? "t-want" : "t-inc"}">${isOwe ? d.debtIowe : d.debtOwed}</span> <span class="tag t-acc">${esc(translateLabel("debtType", x.debtType, x.typeIdx))}</span></div><strong>${fmt(x.amount)}</strong></div><div class="item-meta"><span>${x.monthly > 0 ? `${fmt(x.monthly)}/bln • ` : ""}${x.dueDay || 1}hb${x.account ? ` • ${esc(translateLabel("acc", x.account))}` : ""}</span><div class="item-actions"><button type="button" class="btn-yellow btn-sm" onclick="openPayDebt(${x.id})">${d.payDebt}</button><button type="button" class="btn-soft btn-sm" onclick="openDebtModal(${x.id})">${d.edit}</button><button type="button" class="btn-danger btn-sm" onclick="delDebt(${x.id})">${d.del}</button></div></div></div>`;
+      }).join("") : `<div class="muted">${d.emptyDebts}</div>`;
+    }
+
+    // Initialize app on load
+    (function init() {
+      applyLang();
+      const a = getAuth();
+      if (a && a.loggedIn) {
+        const maxMs = Number(a.sessionMin ?? 10080) * 60 * 1000;
+        if (maxMs === 0 || (Date.now() - Number(a.ts || 0)) < maxMs) {
+          showApp();
+          return;
+        }
+      }
+      syncGateWelcome();
+    })();
+  </script>
+</body>
+</html>
